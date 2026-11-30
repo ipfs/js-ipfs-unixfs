@@ -119,7 +119,9 @@ function visitNode (blockstore: ReadableStorage, node: dagPb.PBNode | Uint8Array
   // might be a unixfs `raw` node or have data on intermediate nodes
   if (file.data != null) {
     data = extractDataFromBlock(file.data, streamPosition, start, end)
-    streamPosition += BigInt(data.byteLength)
+    // the children follow all of this node's data, not just the part of it that
+    // is in the requested range
+    streamPosition += BigInt(file.data.byteLength)
   }
 
   const childOps: Array<{ link: dagPb.PBLink, blockStart: bigint, blockSize: bigint }> = []

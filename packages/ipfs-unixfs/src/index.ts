@@ -164,8 +164,13 @@ class UnixFS {
   static unmarshal (marshaled: Uint8Array): UnixFS {
     const message = PBData.decode(marshaled)
 
+    // spec: Type "MUST be present", boxo rejects a message without it
+    if (message.type == null) {
+      throw new InvalidTypeError('UnixFS message has no Type')
+    }
+
     const data = new UnixFS({
-      type: types[message.type != null ? message.type.toString() : 'FILE'],
+      type: types[message.type.toString()],
       data: message.data,
       blockSizes: message.blockSizes,
       hashType: message.hashType,

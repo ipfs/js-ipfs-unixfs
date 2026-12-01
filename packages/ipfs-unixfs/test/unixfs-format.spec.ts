@@ -470,4 +470,11 @@ describe('unixfs-format', () => {
 
     expect(marshaled).to.deep.equal(Uint8Array.from([0x08, 0x02, 0x18, 0x00]))
   })
+
+  it('rejects a message without a Type', () => {
+    // field 2 (Data) only, no field 1 (Type)
+    const marshaled = PBData.encode({ data: uint8ArrayFromString('notype'), blockSizes: [] })
+
+    expect(() => UnixFS.unmarshal(marshaled)).to.throw().with.property('name', 'InvalidTypeError')
+  })
 })

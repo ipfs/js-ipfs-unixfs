@@ -1245,6 +1245,15 @@ describe('exporter', () => {
     expect(uint8ArrayToString(result)).to.equal('hello world')
   })
 
+  it('reports the digest length as the size of an identity CID', async () => {
+    const data = uint8ArrayFromString('hello world')
+    const cid = CID.create(1, identity.code, identity.digest(data))
+
+    const exported = await exporter(cid, block)
+
+    expect(exported.size).to.equal(BigInt(data.byteLength))
+  })
+
   it('exports a CID encoded with the identity hash with an offset', async () => {
     const data = uint8ArrayFromString('hello world')
     const hash = identity.digest(data)

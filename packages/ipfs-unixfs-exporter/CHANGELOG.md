@@ -1,3 +1,9 @@
+## [ipfs-unixfs-exporter-v16.2.4](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-exporter-16.2.3...ipfs-unixfs-exporter-16.2.4) (2026-12-03)
+
+### Bug Fixes
+
+* stop file walk when the reader stops ([#503](https://github.com/ipfs/js-ipfs-unixfs/issues/503)) ([90415f6](https://github.com/ipfs/js-ipfs-unixfs/commit/90415f6eba34e30be36c9e9b3863bfef11c2d968)), closes [#501](https://github.com/ipfs/js-ipfs-unixfs/issues/501)
+
 ## [ipfs-unixfs-exporter-v16.2.3](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-exporter-16.2.2...ipfs-unixfs-exporter-16.2.3) (2026-09-18)
 
 ### Bug Fixes

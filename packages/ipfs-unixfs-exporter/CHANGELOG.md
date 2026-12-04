@@ -1,3 +1,9 @@
+## [ipfs-unixfs-exporter-v16.2.6](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-exporter-16.2.5...ipfs-unixfs-exporter-16.2.6) (2026-12-04)
+
+### Dependencies
+
+* bump @ipld/dag-json from 11.0.1 to 12.0.0 ([#505](https://github.com/ipfs/js-ipfs-unixfs/issues/505)) ([9c42bb9](https://github.com/ipfs/js-ipfs-unixfs/commit/9c42bb9538216a4c4f4b69329c5415d158854118))
+
 ## [ipfs-unixfs-exporter-v16.2.5](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-exporter-16.2.4...ipfs-unixfs-exporter-16.2.5) (2026-12-03)
 
 ### Dependencies

@@ -18,4 +18,8 @@ describe('is-cid', () => {
     expect(isCID({ foo: 'bar' })).to.be.false()
     expect(isCID(undefined)).to.be.false()
   })
+
+  it('should reject an object that CID.asCID accepts but is not a CID', () => {
+    expect(isCID({ '/': 'x', bytes: 'x' })).to.be.false()
+  })
 })

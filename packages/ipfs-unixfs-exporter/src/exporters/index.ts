@@ -2,13 +2,13 @@ import * as dagCbor from '@ipld/dag-cbor'
 import * as dagJson from '@ipld/dag-json'
 import * as dagPb from '@ipld/dag-pb'
 import last from 'it-last'
-import { CID } from 'multiformats'
 import * as json from 'multiformats/codecs/json'
 import * as raw from 'multiformats/codecs/raw'
 import { identity } from 'multiformats/hashes/identity'
 import { CODEC_CBOR } from '../constants.ts'
 import { InvalidParametersError, NoResolverError, NotFoundError } from '../errors.ts'
 import { walkPath } from '../index.ts'
+import { toCID } from '../walk-path/utils/is-cid.ts'
 import { dagCborResolver } from './dag-cbor.ts'
 import { dagJsonResolver } from './dag-json.ts'
 import { identityResolver } from './identity.ts'
@@ -16,6 +16,7 @@ import { jsonResolver } from './json.ts'
 import { rawResolver } from './raw.ts'
 import { dagPbResolver } from './unixfs-v1/index.ts'
 import type { ExporterOptions, ReadableStorage, Resolver, UnixFSDirectory, UnixFSEntry, UnixFSRecursiveEntry } from '../index.ts'
+import type { CID } from 'multiformats'
 
 const resolvers: Record<number, Resolver> = {
   [dagPb.code]: dagPbResolver,
@@ -66,9 +67,9 @@ export async function exporter (path: string | CID, blockstore: ReadableStorage,
     name = entry.name
     path = entry.path
   } else {
-    // accept CIDs from other compatible copies of multiformats too, asCID
+    // accept CIDs from other compatible copies of multiformats too, toCID
     // returns an instance of this copy's CID class for them
-    const asCID = CID.asCID(path)
+    const asCID = toCID(path)
 
     if (asCID == null) {
       throw new InvalidParametersError('Path must be string or CID')

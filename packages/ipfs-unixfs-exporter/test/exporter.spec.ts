@@ -191,6 +191,11 @@ describe('exporter', () => {
       .with.property('name', 'InvalidParametersError')
   })
 
+  it('rejects an object that CID.asCID accepts but is not a CID', async () => {
+    await expect(exporter({ '/': 'x', bytes: 'x' } as any, block)).to.eventually.be.rejected
+      .with.property('name', 'InvalidParametersError')
+  })
+
   it('small file in a directory with an escaped slash in the title', async () => {
     const fileName = `small-\\/file-${Math.random()}.txt`
     const filePath = `/foo/${fileName}`

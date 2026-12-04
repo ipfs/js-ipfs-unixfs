@@ -58,6 +58,22 @@ describe('resolve-object-path', () => {
     expect(result).to.have.deep.property('rest', ['baz'])
   })
 
+  it('should walk into an object that CID.asCID accepts but is not a CID', () => {
+    const result = resolveObjectPath({
+      foo: {
+        '/': 'x',
+        bytes: 'x',
+        bar: 'baz'
+      }
+    }, [
+      'foo',
+      'bar'
+    ])
+
+    expect(result).to.have.property('value', 'baz')
+    expect(result).to.have.deep.property('rest', [])
+  })
+
   it('should throw when object does not have property', () => {
     expect(() => resolveObjectPath({
       foo: 'bar'

@@ -1,3 +1,9 @@
+## [ipfs-unixfs-v13.1.3](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-13.1.2...ipfs-unixfs-13.1.3) (2026-12-04)
+
+### Bug Fixes
+
+* preserve the hash type when unmarshaling UnixFS ([#500](https://github.com/ipfs/js-ipfs-unixfs/issues/500)) ([e3d4502](https://github.com/ipfs/js-ipfs-unixfs/commit/e3d4502c6ea46a4b5ca9fc993e40c58dfe5fa4e0))
+
 ## [ipfs-unixfs-v13.1.2](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-13.1.1...ipfs-unixfs-13.1.2) (2026-09-23)
 
 ### Dependencies

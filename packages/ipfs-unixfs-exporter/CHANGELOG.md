@@ -1,3 +1,15 @@
+## [ipfs-unixfs-exporter-v16.2.5](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-exporter-16.2.4...ipfs-unixfs-exporter-16.2.5) (2026-12-03)
+
+### Dependencies
+
+* bump @ipld/dag-cbor from 10.0.2 to 11.0.0 ([#504](https://github.com/ipfs/js-ipfs-unixfs/issues/504)) ([672d4f8](https://github.com/ipfs/js-ipfs-unixfs/commit/672d4f848855f52bfeb3626c0d77c5a1d0a1239c))
+
+## [ipfs-unixfs-exporter-v16.2.4](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-exporter-16.2.3...ipfs-unixfs-exporter-16.2.4) (2026-12-03)
+
+### Bug Fixes
+
+* stop file walk when the reader stops ([#503](https://github.com/ipfs/js-ipfs-unixfs/issues/503)) ([90415f6](https://github.com/ipfs/js-ipfs-unixfs/commit/90415f6eba34e30be36c9e9b3863bfef11c2d968)), closes [#501](https://github.com/ipfs/js-ipfs-unixfs/issues/501)
+
 ## [ipfs-unixfs-exporter-v16.2.3](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-exporter-16.2.2...ipfs-unixfs-exporter-16.2.3) (2026-09-18)
 
 ### Bug Fixes

@@ -1,3 +1,9 @@
+## [ipfs-unixfs-exporter-v16.2.7](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-exporter-16.2.6...ipfs-unixfs-exporter-16.2.7) (2026-12-05)
+
+### Bug Fixes
+
+* accept CIDs from other copies of multiformats ([#507](https://github.com/ipfs/js-ipfs-unixfs/issues/507)) ([61a65d4](https://github.com/ipfs/js-ipfs-unixfs/commit/61a65d44520364c86afecd8f424aa2b5a8a270d5)), closes [ipfs/helia#1175](https://github.com/ipfs/helia/issues/1175)
+
 ## [ipfs-unixfs-exporter-v16.2.6](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-exporter-16.2.5...ipfs-unixfs-exporter-16.2.6) (2026-12-04)
 
 ### Dependencies

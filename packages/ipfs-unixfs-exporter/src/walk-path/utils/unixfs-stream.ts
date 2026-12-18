@@ -1,6 +1,7 @@
 import { Node } from 'ipfs-unixfs'
 import { CID } from 'multiformats/cid'
 import { NotUnixFSError } from '../../errors.ts'
+import { isCID } from './is-cid.ts'
 
 export interface Link {
   type: 'LINK'
@@ -59,7 +60,7 @@ export function isValidUnixFSHAMTMetadata (obj: Record<string, any>): obj is Uni
 }
 
 export function isValidLink (obj: Record<string, any>): obj is Link {
-  return typeof obj.name === 'string' && CID.asCID(obj.hash) === obj.hash
+  return typeof obj.name === 'string' && isCID(obj.hash)
 }
 
 export function * unixFsStream (block: Uint8Array): Generator<UnixFSEntity> {

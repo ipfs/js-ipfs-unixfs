@@ -1,3 +1,9 @@
+## [ipfs-unixfs-v14.0.1](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-14.0.0...ipfs-unixfs-14.0.1) (2026-12-20)
+
+### Bug Fixes
+
+* **ipfs-unixfs:** report this.type instead of undefined in marshal InvalidTypeError ([#516](https://github.com/ipfs/js-ipfs-unixfs/issues/516)) ([dea11d3](https://github.com/ipfs/js-ipfs-unixfs/commit/dea11d332d46ed960896b4ba2566ef44af1b7964))
+
 ## [ipfs-unixfs-v14.0.0](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-13.1.4...ipfs-unixfs-14.0.0) (2026-12-04)
 
 ### ⚠ BREAKING CHANGES

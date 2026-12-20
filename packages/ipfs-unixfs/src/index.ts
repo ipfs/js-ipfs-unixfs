@@ -118,7 +118,7 @@
  */
 
 import { withArrayBuffer } from 'uint8arrays/with-array-buffer'
-import { InvalidTypeError } from './errors.ts'
+import { InvalidTypeError, InvalidUnixFSMessageError } from './errors.ts'
 import { UnixFS as PBData } from './unixfs.ts'
 
 export interface Mtime {
@@ -169,23 +169,37 @@ class UnixFS {
       throw new InvalidTypeError('UnixFS message has no Type')
     }
 
+    // spec: Seconds "MUST be present when UnixTime is used", and a fraction
+    // outside [1, 999999999] is not valid. Read such an mtime as unspecified,
+    // as boxo does, rather than fail on the whole node; a fraction of 0 (which
+    // older versions of this library wrote) is read as no fraction
+    let mtime: Mtime | undefined
+
+    if (message.mtime?.seconds != null) {
+      const nsecs = message.mtime.fractionalNanoseconds
+
+      if (nsecs == null || nsecs === 0) {
+        mtime = { secs: message.mtime.seconds, nsecs: undefined }
+      } else if (nsecs <= 999_999_999) {
+        mtime = { secs: message.mtime.seconds, nsecs }
+      }
+    }
+
     const data = new UnixFS({
       type: types[message.type.toString()],
       data: message.data,
       blockSizes: message.blockSizes,
       hashType: message.hashType,
       mode: message.mode,
-      mtime: message.mtime != null
-        ? {
-            secs: message.mtime.seconds ?? 0n,
-            nsecs: message.mtime.fractionalNanoseconds
-          }
-        : undefined,
+      mtime,
       fanout: message.fanOut
     })
 
-    // make sure we honour the original mode
+    // make sure we honour the original mode, and keep it on the wire if it
+    // was there even when it is the default, so a round trip keeps the bytes.
+    // Setting mode afterwards clears this
     data._originalMode = message.mode ?? 0
+    data._modeOnWire = message.mode != null
 
     return data
   }
@@ -199,6 +213,7 @@ class UnixFS {
 
   private _mode?: number
   private _originalMode: number
+  private _modeOnWire: boolean
 
   constructor (options: UnixFSOptions = {
     type: 'file'
@@ -222,6 +237,7 @@ class UnixFS {
     this.fanout = fanout
     this.blockSizes = blockSizes ?? []
     this._originalMode = 0
+    this._modeOnWire = false
     this.mode = mode
     this.mtime = mtime
 
@@ -231,6 +247,10 @@ class UnixFS {
   }
 
   set mode (mode: number | undefined) {
+    // a mode set by the caller is encoded as a new node's would be, so the
+    // default is left off the wire again
+    this._modeOnWire = false
+
     if (mode == null) {
       this._mode = this.isDirectory() ? DEFAULT_DIRECTORY_MODE : DEFAULT_FILE_MODE
     } else {
@@ -303,11 +323,11 @@ class UnixFS {
     if (this.mode != null) {
       mode = (this._originalMode & 0xFFFFF000) | (this.mode ?? 0)
 
-      if (mode === DEFAULT_FILE_MODE && !this.isDirectory()) {
+      if (!this._modeOnWire && mode === DEFAULT_FILE_MODE && !this.isDirectory()) {
         mode = undefined
       }
 
-      if (mode === DEFAULT_DIRECTORY_MODE && this.isDirectory()) {
+      if (!this._modeOnWire && mode === DEFAULT_DIRECTORY_MODE && this.isDirectory()) {
         mode = undefined
       }
     }
@@ -315,9 +335,25 @@ class UnixFS {
     let mtime
 
     if (this.mtime != null) {
+      // spec: Seconds "MUST be present when UnixTime is used"
+      if (this.mtime.secs == null) {
+        throw new InvalidUnixFSMessageError('UnixFS mtime secs is missing')
+      }
+
+      let nsecs = this.mtime.nsecs
+
+      if (nsecs != null && (!Number.isInteger(nsecs) || nsecs < 0 || nsecs > 999_999_999)) {
+        throw new InvalidUnixFSMessageError(`UnixFS mtime nsecs must be an integer in [0, 999999999], got ${nsecs}`)
+      }
+
+      // spec: an encoder MUST accept a fraction of 0 and strip it
+      if (nsecs === 0) {
+        nsecs = undefined
+      }
+
       mtime = {
         seconds: this.mtime.secs,
-        fractionalNanoseconds: this.mtime.nsecs
+        fractionalNanoseconds: nsecs
       }
     }
 

@@ -22,6 +22,7 @@ import * as raw from 'multiformats/codecs/raw'
 import { sha256 } from 'multiformats/hashes/sha2'
 import { concat as uint8ArrayConcat } from 'uint8arrays/concat'
 import { fromString as uint8ArrayFromString } from 'uint8arrays/from-string'
+import { fixedSize } from '../src/chunker/index.ts'
 import { importer } from '../src/index.ts'
 import type { BufferImporter, ImporterOptions, ImportResult } from '../src/index.ts'
 import type { Mtime } from 'ipfs-unixfs'
@@ -123,6 +124,47 @@ async function importSingle (content: Uint8Array, meta: Metadata, options: Impor
   return { blockstore, result }
 }
 
+async function getNode (blockstore: MemoryBlockstore, cid: CID): Promise<{ node: dagPb.PBNode, unixfs: UnixFS }> {
+  const node = dagPb.decode(uint8ArrayConcat(await all(blockstore.get(cid))))
+
+  if (node.Data == null) {
+    throw new Error('Node has no Data')
+  }
+
+  return { node, unixfs: UnixFS.unmarshal(node.Data) }
+}
+
+function expectMetadata (unixfs: UnixFS, meta: Metadata): void {
+  if (meta.mode != null) {
+    expect(unixfs.mode).to.equal(meta.mode)
+  }
+
+  if (meta.mtime != null) {
+    expect(unixfs.mtime?.secs).to.equal(meta.mtime.secs)
+    expect(unixfs.mtime?.nsecs).to.equal(meta.mtime.nsecs)
+  }
+}
+
+/**
+ * Expect the result to be a single UnixFS file node, with no links, that holds
+ * the file's bytes and its metadata
+ */
+async function expectFileNode (blockstore: MemoryBlockstore, result: ImportResult, content: Uint8Array, meta: Metadata): Promise<void> {
+  expect(result.cid.code).to.equal(dagPb.code)
+
+  const { node, unixfs } = await getNode(blockstore, result.cid)
+  expect(node.Links).to.be.empty()
+  expect(unixfs.type).to.equal('file')
+  expect(unixfs.data ?? new Uint8Array(0)).to.equalBytes(content)
+  expect(unixfs.fileSize()).to.equal(BigInt(content.byteLength))
+  expect(unixfs.blockSizes).to.be.empty()
+  expectMetadata(unixfs, meta)
+
+  expect(result.unixfs?.type).to.equal('file')
+  expectMetadata(result.unixfs ?? new UnixFS(), meta)
+  expect(result.size).to.equal(BigInt(dagPb.encode(node).byteLength))
+}
+
 describe('single chunk file with metadata', () => {
   for (const [optionsName, { options, kubo }] of Object.entries(dagPbLeafOptions)) {
     describe(optionsName, () => {
@@ -131,32 +173,7 @@ describe('single chunk file with metadata', () => {
           it(`stores the ${contentName} file's bytes and its ${metaName}`, async () => {
             const { blockstore, result } = await importSingle(content, meta, options)
 
-            expect(result.cid.code).to.equal(dagPb.code)
-
-            const node = dagPb.decode(uint8ArrayConcat(await all(blockstore.get(result.cid))))
-            expect(node.Links).to.be.empty()
-
-            if (node.Data == null) {
-              throw new Error('Root node has no Data')
-            }
-
-            const unixfs = UnixFS.unmarshal(node.Data)
-            expect(unixfs.type).to.equal('file')
-            expect(unixfs.data ?? new Uint8Array(0)).to.equalBytes(content)
-            expect(unixfs.fileSize()).to.equal(BigInt(content.byteLength))
-            expect(unixfs.blockSizes).to.be.empty()
-
-            if (meta.mode != null) {
-              expect(unixfs.mode).to.equal(meta.mode)
-            }
-
-            if (meta.mtime != null) {
-              expect(unixfs.mtime?.secs).to.equal(meta.mtime.secs)
-              expect(unixfs.mtime?.nsecs).to.equal(meta.mtime.nsecs)
-            }
-
-            expect(result.unixfs?.type).to.equal('file')
-            expect(result.size).to.equal(BigInt(dagPb.encode(node).byteLength))
+            await expectFileNode(blockstore, result, content, meta)
           })
 
           it(`produces the same CID as kubo for the ${contentName} file with its ${metaName}`, async () => {
@@ -175,19 +192,7 @@ describe('single chunk file with metadata', () => {
         it(`stores the ${contentName} file's bytes and its ${metaName}`, async () => {
           const { blockstore, result } = await importSingle(content, meta, { rawLeaves: true })
 
-          expect(result.cid.code).to.equal(dagPb.code)
-
-          const node = dagPb.decode(uint8ArrayConcat(await all(blockstore.get(result.cid))))
-          expect(node.Links).to.be.empty()
-
-          if (node.Data == null) {
-            throw new Error('Root node has no Data')
-          }
-
-          const unixfs = UnixFS.unmarshal(node.Data)
-          expect(unixfs.type).to.equal('file')
-          expect(unixfs.data ?? new Uint8Array(0)).to.equalBytes(content)
-          expect(unixfs.fileSize()).to.equal(BigInt(content.byteLength))
+          await expectFileNode(blockstore, result, content, meta)
         })
       }
 
@@ -205,13 +210,7 @@ describe('single chunk file with metadata', () => {
       it(`keeps the ${contentName} file as a UnixFS raw node without metadata`, async () => {
         const { blockstore, result } = await importSingle(content, {}, { rawLeaves: false, leafType: 'raw' })
 
-        const node = dagPb.decode(uint8ArrayConcat(await all(blockstore.get(result.cid))))
-
-        if (node.Data == null) {
-          throw new Error('Root node has no Data')
-        }
-
-        const unixfs = UnixFS.unmarshal(node.Data)
+        const { unixfs } = await getNode(blockstore, result.cid)
         expect(unixfs.type).to.equal('raw')
         expect(unixfs.data ?? new Uint8Array(0)).to.equalBytes(content)
       })
@@ -235,6 +234,44 @@ describe('single chunk file with metadata', () => {
     }
 
     await expect(importSingle(contents.hello, metadata.mode, { bufferImporter }))
-      .to.eventually.be.rejected.with.property('name', 'InvalidParametersError')
+      .to.eventually.be.rejected.with.property('code', 'ERR_INVALID_PARAMS')
   })
+
+  // the single leaf path must not be taken in these cases
+  for (const [optionsName, { options }] of Object.entries(dagPbLeafOptions)) {
+    it(`keeps a multiple chunk file's leaves with ${optionsName} and metadata`, async () => {
+      const { blockstore, result } = await importSingle(contents.hello, metadata['mode and mtime'], {
+        ...options,
+        chunker: fixedSize({ chunkSize: 2 })
+      })
+
+      const { node, unixfs } = await getNode(blockstore, result.cid)
+      expect(unixfs.type).to.equal('file')
+      expect(unixfs.data).to.be.undefined()
+      expect(unixfs.fileSize()).to.equal(5n)
+      expectMetadata(unixfs, metadata['mode and mtime'])
+      expect(node.Links).to.have.lengthOf(3)
+
+      const leaves = await Promise.all(node.Links.map(async link => getNode(blockstore, link.Hash)))
+      expect(uint8ArrayConcat(leaves.map(leaf => leaf.unixfs.data ?? new Uint8Array(0)))).to.equalBytes(contents.hello)
+    })
+
+    it(`links the single leaf with ${optionsName}, reduceSingleLeafToSelf: false and metadata`, async () => {
+      const { blockstore, result } = await importSingle(contents.hello, metadata['mode and mtime'], {
+        ...options,
+        reduceSingleLeafToSelf: false
+      })
+
+      const { node, unixfs } = await getNode(blockstore, result.cid)
+      expect(unixfs.type).to.equal('file')
+      expect(unixfs.data).to.be.undefined()
+      expect(unixfs.fileSize()).to.equal(5n)
+      expectMetadata(unixfs, metadata['mode and mtime'])
+      expect(node.Links).to.have.lengthOf(1)
+
+      const leaf = await getNode(blockstore, node.Links[0].Hash)
+      expect(leaf.unixfs.type).to.equal(options.leafType ?? 'file')
+      expect(leaf.unixfs.data).to.equalBytes(contents.hello)
+    })
+  }
 })

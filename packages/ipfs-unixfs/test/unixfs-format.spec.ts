@@ -477,4 +477,13 @@ describe('unixfs-format', () => {
 
     expect(() => UnixFS.unmarshal(marshaled)).to.throw().with.property('name', 'InvalidTypeError')
   })
+
+  it('rejects empty Data bytes', () => {
+    expect(() => UnixFS.unmarshal(new Uint8Array(0))).to.throw().with.property('code', 'ERR_INVALID_TYPE')
+  })
+
+  it('accepts an explicit Type of RAW (0)', () => {
+    // RAW is the enum's zero value, so presence matters, not truthiness
+    expect(UnixFS.unmarshal(Uint8Array.from([0x08, 0x00]))).to.have.property('type', 'raw')
+  })
 })

@@ -423,6 +423,7 @@ describe('unixfs-format', () => {
       entry.marshal()
     } catch (err: any) {
       expect(err).to.have.property('code', 'ERR_INVALID_TYPE')
+      expect(err.message).to.equal('Type: bananas is not valid')
       done()
     }
   })

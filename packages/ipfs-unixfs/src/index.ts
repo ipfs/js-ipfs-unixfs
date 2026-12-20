@@ -284,7 +284,7 @@ class UnixFS {
       case 'symlink': type = PBData.Type.SYMLINK; break
       case 'hamt-sharded-directory': type = PBData.Type.HAMT_SHARD; break
       default:
-        throw new InvalidTypeError(`Type: ${type} is not valid`)
+        throw new InvalidTypeError(`Type: ${this.type} is not valid`)
     }
 
     let data = this.data

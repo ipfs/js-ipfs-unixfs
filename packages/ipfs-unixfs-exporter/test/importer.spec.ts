@@ -878,7 +878,7 @@ strategies.forEach((strategy) => {
 
     it('keeps the contents of a directory when its entry arrives after them', async () => {
       const now = new Date()
-      const perms = 0o0755
+      const perms = 0o0700
 
       const entries = await all(importer([{
         path: '/foo/bar/qux.txt',

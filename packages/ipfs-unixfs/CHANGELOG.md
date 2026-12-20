@@ -1,3 +1,9 @@
+## [ipfs-unixfs-v14.0.2](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-14.0.1...ipfs-unixfs-14.0.2) (2026-12-20)
+
+### Bug Fixes
+
+* **ipfs-unixfs:** reject a message without a Type ([#518](https://github.com/ipfs/js-ipfs-unixfs/issues/518)) ([7d3170e](https://github.com/ipfs/js-ipfs-unixfs/commit/7d3170e6afa17521ea575de7ee025e98f6713323))
+
 ## [ipfs-unixfs-v14.0.1](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-14.0.0...ipfs-unixfs-14.0.1) (2026-12-20)
 
 ### Bug Fixes

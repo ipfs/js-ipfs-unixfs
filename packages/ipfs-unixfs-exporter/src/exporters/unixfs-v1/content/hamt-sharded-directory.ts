@@ -7,13 +7,17 @@ import type { ReadableStorage, ExportWalk, UnixFSDirectoryEntry, ExportContentOp
 import type { PBNode } from '@ipld/dag-pb'
 
 async function * listDirectory (cid: CID, path: string, blockstore: ReadableStorage, options: ExportContentOptions): AsyncGenerator<UnixFSDirectoryEntry> {
+  if (options.length === 0) {
+    return
+  }
+
   let index = -1
   let yielded = 0
 
   for await (const entry of list(cid, path, blockstore, options)) {
     index++
 
-    if (options.offset != null && options.offset < index) {
+    if (options.offset != null && index < options.offset) {
       continue
     }
 

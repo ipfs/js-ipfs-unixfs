@@ -60,6 +60,39 @@ describe('exporter sharded', function () {
     return result.cid
   }
 
+  for (const fieldOrder of ['links-first', 'data-first'] as const) {
+    for (const page of [
+      { length: 5 },
+      { offset: 0, length: 5 },
+      { offset: 1, length: 5 },
+      { offset: 2, length: 1 },
+      { offset: 10, length: 10 },
+      { offset: 20, length: 10 },
+      { offset: 25, length: 10 },
+      { offset: 10 },
+      { offset: 2, length: 0 }
+    ]) {
+      it(`paginates ${fieldOrder} sharded directory entries with ${JSON.stringify(page)}`, async () => {
+        const dirCid = await createShard(25, { fieldOrder })
+        const dir = await exporter(dirCid, block)
+
+        if (dir.type !== 'directory') {
+          throw new Error(`Unexpected type '${dir.type}'`)
+        }
+
+        expect(dir.unixfs.type).to.equal('hamt-sharded-directory')
+
+        // HAMT traversal follows hash prefixes, so use the full listing as the reference.
+        const entries = await all(dir.entries())
+        const start = page.offset ?? 0
+        const end = page.length == null ? undefined : start + page.length
+
+        expect(entries).to.have.lengthOf(25)
+        expect(await all(dir.entries(page))).to.deep.equal(entries.slice(start, end))
+      })
+    }
+  }
+
   Object.entries(SHARD_SETTINGS).forEach(([type, options]) => {
     it(`exports a ${type} sharded directory`, async () => {
       const files: Record<string, { content: Uint8Array, cid?: CID }> = {}
@@ -165,23 +198,6 @@ describe('exporter sharded', function () {
 
         expect(file.unixfs.type).to.equal('file')
       }
-    })
-
-    it(`should limit ${type} sharded directory entries`, async () => {
-      const dirCid = await createShard(5, options)
-      const dir = await exporter(dirCid, block)
-
-      if (dir.type !== 'directory') {
-        throw new Error(`Unexpected type '${dir.type}'`)
-      }
-
-      const files = await all(dir.entries({
-        offset: 2,
-        length: 1
-      }))
-
-      expect(files).to.have.lengthOf(1)
-      expect(files).to.have.nested.property('[0].path', `${dirCid}/file-2`)
     })
 
     it(`exports one file from a ${type} sharded directory`, async () => {

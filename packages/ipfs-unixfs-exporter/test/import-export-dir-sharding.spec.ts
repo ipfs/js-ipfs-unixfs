@@ -10,7 +10,7 @@ import { toString as uint8ArrayToString } from 'uint8arrays/to-string'
 import { exporter, walkPath } from '../src/index.ts'
 import asAsyncIterable from './helpers/as-async-iterable.ts'
 import type { UnixFSDirectory, UnixFSDirectoryEntry, UnixFSEntry } from '../src/index.ts'
-import type { CIDProfile } from 'ipfs-unixfs-importer'
+import type { CIDProfile, ImportCandidate } from 'ipfs-unixfs-importer'
 import type { CID } from 'multiformats/cid'
 
 describe('builder: directory sharding', () => {
@@ -153,52 +153,97 @@ describe('builder: directory sharding', () => {
   })
 
   describe('subdirectory of a directory that becomes a shard', () => {
+    // 100 entries are several times over this threshold, so `a` is converted
+    // to a shard well before the last entry is added to it
+    const shardSplitThresholdBytes = 1000
     const fileCount = 100
     const profiles: Array<CIDProfile | undefined> = [undefined, 'unixfs-v0-2015', 'unixfs-v1-2025']
 
+    const files = (dir: string): ImportCandidate[] => Array.from({ length: fileCount }, (_, i) => ({
+      path: `${dir}/f${i}`,
+      content: uint8ArrayFromString(`${i}`)
+    }))
+
+    async function importSource (source: ImportCandidate[], profile?: CIDProfile): Promise<CID> {
+      const root = await last(importer(source, block, {
+        profile,
+        wrapWithDirectory: true,
+        shardSplitThresholdBytes
+      }))
+
+      if (root == null) {
+        throw new Error('Nothing imported')
+      }
+
+      return root.cid
+    }
+
+    async function listShard (path: string): Promise<string[]> {
+      const dir = await exporter(path, block)
+
+      if (dir.type !== 'directory') {
+        throw new Error('Unexpected type')
+      }
+
+      expect(dir.unixfs.type).to.equal('hamt-sharded-directory')
+
+      return (await all(dir.entries())).map(entry => entry.name)
+    }
+
     for (const profile of profiles) {
-      it(`keeps every entry when a file is added to the subdirectory later (profile: ${profile ?? 'default'})`, async () => {
-        const source = [
-          { path: 'a/sub/x', content: uint8ArrayFromString('x') },
-          ...Array.from({ length: fileCount }, (_, i) => ({
-            path: `a/f${i}`,
-            content: uint8ArrayFromString(`${i}`)
-          })),
-          // `a` has been converted to a shard by now, so `a/sub` is a child of
-          // the shard and this file must not revive the old flat copy of `a`
-          { path: 'a/sub/y', content: uint8ArrayFromString('y') }
-        ]
+      describe(`profile: ${profile ?? 'default'}`, () => {
+        // in each case the last file goes into `a/sub`, which was put in `a`
+        // before `a` became a shard, and must not bring back the flat copy of
+        // `a` that the shard replaced
 
-        const root = await last(importer(source, block, {
-          profile,
-          wrapWithDirectory: true,
-          shardSplitThresholdBytes: 1000
-        }))
+        it('keeps every entry when a file is added to the subdirectory later', async () => {
+          const cid = await importSource([
+            { path: 'a/sub/x', content: uint8ArrayFromString('x') },
+            ...files('a'),
+            { path: 'a/sub/y', content: uint8ArrayFromString('y') }
+          ], profile)
 
-        if (root == null) {
-          throw new Error('Nothing imported')
-        }
+          const names = await listShard(`${cid}/a`)
+          expect(names).to.have.lengthOf(fileCount + 1)
+          expect(names).to.include.members(['sub', 'f0', `f${fileCount - 1}`])
 
-        const a = await exporter(`${root.cid}/a`, block)
+          const sub = await exporter(`${cid}/a/sub`, block)
 
-        if (a.type !== 'directory') {
-          throw new Error('Unexpected type')
-        }
+          if (sub.type !== 'directory') {
+            throw new Error('Unexpected type')
+          }
 
-        expect(a.unixfs.type).to.equal('hamt-sharded-directory')
+          expect((await all(sub.entries())).map(entry => entry.name)).to.have.members(['x', 'y'])
+        })
 
-        const names = (await all(a.entries())).map(entry => entry.name)
-        expect(names).to.have.lengthOf(fileCount + 1)
-        expect(names).to.include.members(['sub', 'f0', `f${fileCount - 1}`])
+        it('keeps every entry when the subdirectory is itself a shard', async () => {
+          const cid = await importSource([
+            ...files('a/sub'),
+            ...files('a'),
+            { path: 'a/sub/y', content: uint8ArrayFromString('y') }
+          ], profile)
 
-        const sub = await exporter(`${root.cid}/a/sub`, block)
+          expect(await listShard(`${cid}/a`)).to.have.lengthOf(fileCount + 1)
+          expect(await listShard(`${cid}/a/sub`)).to.have.lengthOf(fileCount + 1)
+        })
 
-        if (sub.type !== 'directory') {
-          throw new Error('Unexpected type')
-        }
+        it('keeps the last write to a path after the directory becomes a shard', async () => {
+          const cid = await importSource([
+            { path: 'a/sub/x', content: uint8ArrayFromString('x') },
+            ...files('a'),
+            { path: 'a/f0', content: uint8ArrayFromString('second') },
+            { path: 'a/sub/y', content: uint8ArrayFromString('y') }
+          ], profile)
 
-        const subNames = (await all(sub.entries())).map(entry => entry.name)
-        expect(subNames).to.have.members(['x', 'y'])
+          const file = await exporter(`${cid}/a/f0`, block)
+
+          // a single chunk is stored as a raw leaf when raw leaves are enabled
+          if (file.type !== 'file' && file.type !== 'raw') {
+            throw new Error('Unexpected type')
+          }
+
+          expect(uint8ArrayToString(await toBuffer(file.content()))).to.equal('second')
+        })
       })
     }
   })

@@ -114,7 +114,7 @@ export function linkSerializedSize (nameByteLen: number, cidByteLength: number, 
 }
 
 // Default mode for directories (0o755 = 493)
-const DIR_DEFAULT_MODE = 0o755
+export const DIR_DEFAULT_MODE = 0o755
 
 /**
  * Exact bytes the PBNode Data field adds for a UnixFS directory.

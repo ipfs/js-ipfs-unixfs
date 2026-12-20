@@ -910,6 +910,29 @@ strategies.forEach((strategy) => {
       expect(bar).to.have.nested.property('unixfs.mode', perms)
     })
 
+    it('keeps the mode of a directory when a later entry for it has none', async () => {
+      const perms = 0o0700
+
+      const entries = await all(importer([{
+        path: '/foo/bar/qux.txt',
+        content: asAsyncIterable(smallFile)
+      }, {
+        path: '/foo/bar',
+        mode: perms
+      }, {
+        path: '/foo/bar'
+      }], block))
+
+      const nodes = await all(recursive(entries[entries.length - 1].cid, block))
+      const bar = await last(filter(map(filter(nodes, (node) => node.name === 'bar'), async (node) => exporter(node.cid, block)), node => node.type === 'directory'))
+
+      if (bar == null) {
+        expect.fail('no directory found')
+      }
+
+      expect(bar).to.have.nested.property('unixfs.mode', perms)
+    })
+
     it('supports passing mtime for hamt-sharded-directories', async () => {
       const now = new Date()
 

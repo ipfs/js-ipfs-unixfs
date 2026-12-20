@@ -49,7 +49,8 @@ async function convertToShard (oldDir: DirFlat): Promise<DirSharded> {
     await newDir.put(key, child)
 
     // a subdirectory that gets more entries later walks up through its parent
-    // pointer, which must lead to the shard and not the flat dir it replaced
+    // pointer. If that still led to the replaced flat dir, the flat dir would
+    // be sharded again from stale contents and overwrite this shard
     if (child instanceof Dir) {
       child.parent = newDir
     }

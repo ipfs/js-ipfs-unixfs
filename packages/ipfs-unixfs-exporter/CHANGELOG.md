@@ -1,3 +1,27 @@
+## [ipfs-unixfs-exporter-v16.2.7](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-exporter-16.2.6...ipfs-unixfs-exporter-16.2.7) (2026-12-05)
+
+### Bug Fixes
+
+* accept CIDs from other copies of multiformats ([#507](https://github.com/ipfs/js-ipfs-unixfs/issues/507)) ([61a65d4](https://github.com/ipfs/js-ipfs-unixfs/commit/61a65d44520364c86afecd8f424aa2b5a8a270d5)), closes [ipfs/helia#1175](https://github.com/ipfs/helia/issues/1175)
+
+## [ipfs-unixfs-exporter-v16.2.6](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-exporter-16.2.5...ipfs-unixfs-exporter-16.2.6) (2026-12-04)
+
+### Dependencies
+
+* bump @ipld/dag-json from 11.0.1 to 12.0.0 ([#505](https://github.com/ipfs/js-ipfs-unixfs/issues/505)) ([9c42bb9](https://github.com/ipfs/js-ipfs-unixfs/commit/9c42bb9538216a4c4f4b69329c5415d158854118))
+
+## [ipfs-unixfs-exporter-v16.2.5](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-exporter-16.2.4...ipfs-unixfs-exporter-16.2.5) (2026-12-03)
+
+### Dependencies
+
+* bump @ipld/dag-cbor from 10.0.2 to 11.0.0 ([#504](https://github.com/ipfs/js-ipfs-unixfs/issues/504)) ([672d4f8](https://github.com/ipfs/js-ipfs-unixfs/commit/672d4f848855f52bfeb3626c0d77c5a1d0a1239c))
+
+## [ipfs-unixfs-exporter-v16.2.4](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-exporter-16.2.3...ipfs-unixfs-exporter-16.2.4) (2026-12-03)
+
+### Bug Fixes
+
+* stop file walk when the reader stops ([#503](https://github.com/ipfs/js-ipfs-unixfs/issues/503)) ([90415f6](https://github.com/ipfs/js-ipfs-unixfs/commit/90415f6eba34e30be36c9e9b3863bfef11c2d968)), closes [#501](https://github.com/ipfs/js-ipfs-unixfs/issues/501)
+
 ## [ipfs-unixfs-exporter-v16.2.3](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-exporter-16.2.2...ipfs-unixfs-exporter-16.2.3) (2026-09-18)
 
 ### Bug Fixes

@@ -1,5 +1,5 @@
 import { BadPathError } from '../../errors.ts'
-import { isCID } from './is-cid.ts'
+import { toCID } from './is-cid.ts'
 
 export interface ObjectPathResult {
   /**
@@ -35,8 +35,12 @@ export function resolveObjectPath (object: any, path: string[]): ObjectPathResul
     value = object[key]
     object = value
 
-    // allow resolver to traverse DAG
-    if (isCID(value)) {
+    // allow resolver to traverse DAG, use the CID returned by toCID so a CID
+    // from another compatible copy of multiformats becomes one of ours
+    const cid = toCID(value)
+
+    if (cid != null) {
+      value = cid
       break
     }
   }

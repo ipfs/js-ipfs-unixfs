@@ -1,3 +1,25 @@
+## [ipfs-unixfs-v14.0.0](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-13.1.4...ipfs-unixfs-14.0.0) (2026-12-04)
+
+### ⚠ BREAKING CHANGES
+
+* a HAMT shard node that is unmarshaled and marshaled again now keeps its `hashType`, so its bytes and CID differ from those produced by earlier versions (for example a shard root updated by Helia's `touch` or `chmod`)
+
+### Bug Fixes
+
+* preserve the hash type when unmarshaling UnixFS ([#512](https://github.com/ipfs/js-ipfs-unixfs/issues/512)) ([6d7bc0c](https://github.com/ipfs/js-ipfs-unixfs/commit/6d7bc0ce6477d3b946b2cf826dc2953c03b757c8))
+
+## [ipfs-unixfs-v13.1.4](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-13.1.3...ipfs-unixfs-13.1.4) (2026-12-04)
+
+### Bug Fixes
+
+* revert "preserve the hash type when unmarshaling UnixFS" ([#511](https://github.com/ipfs/js-ipfs-unixfs/issues/511)) ([9ff955a](https://github.com/ipfs/js-ipfs-unixfs/commit/9ff955acc50b9bb77bd3135c76009ef1897fa9d3))
+
+## [ipfs-unixfs-v13.1.3](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-13.1.2...ipfs-unixfs-13.1.3) (2026-12-04)
+
+### Bug Fixes
+
+* preserve the hash type when unmarshaling UnixFS ([#500](https://github.com/ipfs/js-ipfs-unixfs/issues/500)) ([e3d4502](https://github.com/ipfs/js-ipfs-unixfs/commit/e3d4502c6ea46a4b5ca9fc993e40c58dfe5fa4e0))
+
 ## [ipfs-unixfs-v13.1.2](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-13.1.1...ipfs-unixfs-13.1.2) (2026-09-23)
 
 ### Dependencies

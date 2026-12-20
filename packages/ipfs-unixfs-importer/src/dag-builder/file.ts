@@ -87,9 +87,10 @@ const reduce = (file: File, blockstore: WritableStorage, options: ReduceOptions)
 
       if (isSingleBlockImport(leaf) && (file.mtime !== undefined || file.mode !== undefined)) {
         // only one leaf node and we have metadata, so make it a UnixFS file
-        // node that holds both. A raw leaf's block is the file's bytes. A
-        // dag-pb leaf's block wraps them in a UnixFS node (of type `file`, or
-        // `raw` with `leafType: 'raw'`), so take the bytes from that node
+        // node that holds both. A raw leaf's block is the file's bytes. Any
+        // other leaf's block wraps them, and the bufferImporter returns its
+        // UnixFS node (of type `file`, or `raw` with `leafType: 'raw'`), so
+        // take the bytes from that node
         let data: Uint8Array | undefined
 
         if (leaf.cid.code === rawCodec.code) {
@@ -97,7 +98,7 @@ const reduce = (file: File, blockstore: WritableStorage, options: ReduceOptions)
         } else if (leaf.unixfs != null) {
           data = leaf.unixfs.data
         } else {
-          throw new InvalidParametersError('A dag-pb leaf must have a UnixFS node')
+          throw new InvalidParametersError(`The bufferImporter returned leaf ${leaf.cid} without a UnixFS node`)
         }
 
         leaf.unixfs = new UnixFS({

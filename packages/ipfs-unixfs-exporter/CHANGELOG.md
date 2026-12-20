@@ -1,3 +1,9 @@
+## [ipfs-unixfs-exporter-v16.2.8](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-exporter-16.2.7...ipfs-unixfs-exporter-16.2.8) (2026-12-20)
+
+### Bug Fixes
+
+* **ipfs-unixfs-importer:** re-parent subdirectories when a directory becomes a shard ([#520](https://github.com/ipfs/js-ipfs-unixfs/issues/520)) ([a8d72c8](https://github.com/ipfs/js-ipfs-unixfs/commit/a8d72c810c7753aa94746d3614190759bad97c33))
+
 ## [ipfs-unixfs-exporter-v16.2.7](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-exporter-16.2.6...ipfs-unixfs-exporter-16.2.7) (2026-12-05)
 
 ### Bug Fixes

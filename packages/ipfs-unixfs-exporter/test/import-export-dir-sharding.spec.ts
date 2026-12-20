@@ -10,6 +10,7 @@ import { toString as uint8ArrayToString } from 'uint8arrays/to-string'
 import { exporter, walkPath } from '../src/index.ts'
 import asAsyncIterable from './helpers/as-async-iterable.ts'
 import type { UnixFSDirectory, UnixFSDirectoryEntry, UnixFSEntry } from '../src/index.ts'
+import type { CIDProfile } from 'ipfs-unixfs-importer'
 import type { CID } from 'multiformats/cid'
 
 describe('builder: directory sharding', () => {
@@ -149,6 +150,57 @@ describe('builder: directory sharding', () => {
 
       expect(uint8ArrayToString(fileContent)).to.equal(content)
     })
+  })
+
+  describe('subdirectory of a directory that becomes a shard', () => {
+    const fileCount = 100
+    const profiles: Array<CIDProfile | undefined> = [undefined, 'unixfs-v0-2015', 'unixfs-v1-2025']
+
+    for (const profile of profiles) {
+      it(`keeps every entry when a file is added to the subdirectory later (profile: ${profile ?? 'default'})`, async () => {
+        const source = [
+          { path: 'a/sub/x', content: uint8ArrayFromString('x') },
+          ...Array.from({ length: fileCount }, (_, i) => ({
+            path: `a/f${i}`,
+            content: uint8ArrayFromString(`${i}`)
+          })),
+          // `a` has been converted to a shard by now, so `a/sub` is a child of
+          // the shard and this file must not revive the old flat copy of `a`
+          { path: 'a/sub/y', content: uint8ArrayFromString('y') }
+        ]
+
+        const root = await last(importer(source, block, {
+          profile,
+          wrapWithDirectory: true,
+          shardSplitThresholdBytes: 1000
+        }))
+
+        if (root == null) {
+          throw new Error('Nothing imported')
+        }
+
+        const a = await exporter(`${root.cid}/a`, block)
+
+        if (a.type !== 'directory') {
+          throw new Error('Unexpected type')
+        }
+
+        expect(a.unixfs.type).to.equal('hamt-sharded-directory')
+
+        const names = (await all(a.entries())).map(entry => entry.name)
+        expect(names).to.have.lengthOf(fileCount + 1)
+        expect(names).to.include.members(['sub', 'f0', `f${fileCount - 1}`])
+
+        const sub = await exporter(`${root.cid}/a/sub`, block)
+
+        if (sub.type !== 'directory') {
+          throw new Error('Unexpected type')
+        }
+
+        const subNames = (await all(sub.entries())).map(entry => entry.name)
+        expect(subNames).to.have.members(['x', 'y'])
+      })
+    }
   })
 
   describe('big dir', function () {

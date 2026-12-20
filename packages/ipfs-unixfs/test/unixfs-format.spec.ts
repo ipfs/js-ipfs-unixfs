@@ -238,7 +238,8 @@ describe('unixfs-format', () => {
 
     const marshaled = data.marshal()
     const unmarshaled = UnixFS.unmarshal(marshaled)
-    expect(unmarshaled).to.have.deep.property('mtime', mtime)
+    // a fraction of 0 is stripped when encoding (spec)
+    expect(unmarshaled).to.have.deep.property('mtime', { secs: 0n, nsecs: undefined })
   })
 
   it.skip('sets mtime to 0 as BigInt', () => {

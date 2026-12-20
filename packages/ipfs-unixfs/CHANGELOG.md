@@ -1,3 +1,13 @@
+## [ipfs-unixfs-v15.0.0](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-14.0.2...ipfs-unixfs-15.0.0) (2026-12-20)
+
+### ⚠ BREAKING CHANGES
+
+* **ipfs-unixfs:** an mtime with `nsecs` 0 is encoded without the fraction, so nodes made with it (for example by `@helia/unixfs` `touch`, which defaults `nsecs` to 0) get different CIDs, and so does an existing node with a zero fraction that is decoded and re-encoded. A decoded zero fraction is returned as `nsecs: undefined`. An mtime with no Seconds or a fraction above 999999999 decodes as `undefined`. A node decoded with an explicit default mode keeps it when re-encoded unless `mode` is set again, so its CID changes on, for example, a `touch`. `marshal()` throws `InvalidUnixFSMessageError` for an mtime without `secs` or with an `nsecs` that is not an integer in [0, 999999999].
+
+### Bug Fixes
+
+* **ipfs-unixfs:** validate mtime and keep an explicit mode through a round trip ([#519](https://github.com/ipfs/js-ipfs-unixfs/issues/519)) ([b024dc8](https://github.com/ipfs/js-ipfs-unixfs/commit/b024dc85850541c0672146dae37298f36718af4a))
+
 ## [ipfs-unixfs-v14.0.2](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-14.0.1...ipfs-unixfs-14.0.2) (2026-12-20)
 
 ### Bug Fixes

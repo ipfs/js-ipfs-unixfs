@@ -1,7 +1,7 @@
 import { DEFAULT_SHARD_SPLIT_THRESHOLD_BYTES } from './constants.ts'
 import { DirFlat } from './dir-flat.ts'
 import DirSharded from './dir-sharded.ts'
-import type { Dir } from './dir.ts'
+import { Dir } from './dir.ts'
 
 export async function flatToShard (child: Dir | null, dir: Dir): Promise<DirSharded> {
   let newDir = dir as DirSharded
@@ -47,6 +47,12 @@ async function convertToShard (oldDir: DirFlat): Promise<DirSharded> {
 
   for (const { key, child } of oldDir.eachChildSeries()) {
     await newDir.put(key, child)
+
+    // a subdirectory that gets more entries later walks up through its parent
+    // pointer, which must lead to the shard and not the flat dir it replaced
+    if (child instanceof Dir) {
+      child.parent = newDir
+    }
   }
 
   return newDir

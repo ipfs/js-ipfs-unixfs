@@ -86,6 +86,7 @@
  * const data = new UnixFS({ type: 'file' })
  * const marshaled = data.marshal()
  * const unmarshaled = UnixFS.unmarshal(marshaled)
+ * unmarshaled.wireFileSize // => 0n, the size declared in the original message
  * ```
  *
  * @example Is this UnixFS entry a directory?
@@ -195,6 +196,8 @@ class UnixFS {
       fanout: message.fanOut
     })
 
+    data.#wireFileSize = message.fileSize
+
     // make sure we honour the original mode, and keep it on the wire if it
     // was there even when it is the default, so a round trip keeps the bytes.
     // Setting mode afterwards clears this
@@ -214,6 +217,7 @@ class UnixFS {
   private _mode?: number
   private _originalMode: number
   private _modeOnWire: boolean
+  #wireFileSize?: bigint
 
   constructor (options: UnixFSOptions = {
     type: 'file'
@@ -272,6 +276,15 @@ class UnixFS {
 
   removeBlockSize (index: number): void {
     this.blockSizes.splice(index, 1)
+  }
+
+  /**
+   * The file size declared in the original protobuf, or `undefined` for a new
+   * node or a message without that field. This value stays unchanged when the
+   * node is edited. `fileSize()` and `marshal()` use the current data and blocks.
+   */
+  get wireFileSize (): bigint | undefined {
+    return this.#wireFileSize
   }
 
   /**

@@ -110,6 +110,38 @@ describe('unixfs-format', () => {
     expect(data.fileSize()).to.deep.equal(unmarshaled.fileSize())
   })
 
+  it('keeps the encoded file size separate from the computed size', () => {
+    const bytes = PBData.encode({
+      type: PBData.Type.FILE,
+      fileSize: 999n,
+      blockSizes: [3n, 4n]
+    })
+    const entry = UnixFS.unmarshal(bytes)
+
+    expect(entry.wireFileSize).to.equal(999n)
+    expect(entry.fileSize()).to.equal(7n)
+    expect(PBData.decode(entry.marshal()).fileSize).to.equal(7n)
+  })
+
+  it('distinguishes an omitted file size from an explicit zero', () => {
+    const bytes = PBData.encode({ type: PBData.Type.FILE })
+    const empty = new UnixFS({ type: 'file' })
+
+    expect(UnixFS.unmarshal(bytes).wireFileSize).to.be.undefined()
+    expect(empty.wireFileSize).to.be.undefined()
+    expect(UnixFS.unmarshal(empty.marshal()).wireFileSize).to.equal(0n)
+  })
+
+  it('retains the original file size when blocks change', () => {
+    const size = 9_007_199_254_740_993n
+    const file = new UnixFS({ type: 'file', blockSizes: [size] })
+    const entry = UnixFS.unmarshal(file.marshal())
+
+    entry.addBlockSize(1n)
+    expect(entry.wireFileSize).to.equal(size)
+    expect(PBData.decode(entry.marshal()).fileSize).to.equal(size + 1n)
+  })
+
   it('file add blocksize', () => {
     const data = new UnixFS({
       type: 'file'

@@ -109,6 +109,7 @@ import { UnixFS } from 'ipfs-unixfs'
 const data = new UnixFS({ type: 'file' })
 const marshaled = data.marshal()
 const unmarshaled = UnixFS.unmarshal(marshaled)
+unmarshaled.wireFileSize // => 0n, the size declared in the original message
 ```
 
 ## Example - Is this UnixFS entry a directory?

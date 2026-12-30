@@ -3,6 +3,7 @@ import { UnixFS } from 'ipfs-unixfs'
 import parallelBatch from 'it-parallel-batch'
 import * as rawCodec from 'multiformats/codecs/raw'
 import { CustomProgressEvent } from 'progress-events'
+import { InvalidParametersError } from '../errors.ts'
 import { persist } from '../utils/persist.ts'
 import type { BufferImporter, File, InProgressImportResult, WritableStorage, SingleBlockImportResult, ImporterProgressEvents } from '../index.ts'
 import type { FileLayout, Reducer } from '../layout/index.ts'
@@ -85,14 +86,24 @@ const reduce = (file: File, blockstore: WritableStorage, options: ReduceOptions)
       let node: Uint8Array | PBNode = leaf.block
 
       if (isSingleBlockImport(leaf) && (file.mtime !== undefined || file.mode !== undefined)) {
-        // only one leaf node which is a raw leaf - we have metadata so convert
-        // it into a UnixFS entry otherwise we'll have nowhere to store the
-        // metadata
+        // one leaf with metadata: make it a UnixFS file node that holds both.
+        // A raw leaf's block is the file's bytes, but a dag-pb leaf's block is
+        // an encoded node, so take the bytes from its UnixFS data instead
+        let data: Uint8Array | undefined
+
+        if (leaf.cid.code === rawCodec.code) {
+          data = leaf.block
+        } else if (leaf.unixfs != null) {
+          data = leaf.unixfs.data
+        } else {
+          throw new InvalidParametersError(`The bufferImporter returned leaf ${leaf.cid} without a UnixFS node`)
+        }
+
         leaf.unixfs = new UnixFS({
           type: 'file',
           mtime: file.mtime,
           mode: file.mode,
-          data: leaf.block
+          data
         })
 
         node = { Data: leaf.unixfs.marshal(), Links: [] }

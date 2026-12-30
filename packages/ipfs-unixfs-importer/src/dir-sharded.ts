@@ -86,18 +86,23 @@ class DirSharded extends Dir {
   }
 
   async * flush (blockstore: WritableStorage): AsyncGenerator<ImportResult> {
-    for await (const entry of flush(this.bucket, blockstore, this, this.options)) {
-      yield {
-        ...entry,
-        path: this.path
-      }
+    const shard = yield * flush(this.bucket, blockstore, this, this.options)
+
+    yield {
+      ...shard,
+      path: this.path
     }
   }
 }
 
 export default DirSharded
 
-async function * flush (bucket: Bucket<Dir | InProgressImportResult>, blockstore: WritableStorage, shardRoot: DirSharded | null, options: PersistOptions): AsyncIterable<ImportResult> {
+/**
+ * Yields the results of any subdirectories found in the bucket or in the
+ * buckets nested in it, and returns the result for the bucket itself, which
+ * only becomes an import result when the bucket is the root of the shard
+ */
+async function * flush (bucket: Bucket<Dir | InProgressImportResult>, blockstore: WritableStorage, shardRoot: DirSharded | null, options: PersistOptions): AsyncGenerator<ImportResult, ImportResult> {
   const children = bucket._children
   const padLength = (bucket.tableSize() - 1).toString(16).length
   const links: PBLink[] = []
@@ -113,15 +118,7 @@ async function * flush (bucket: Bucket<Dir | InProgressImportResult>, blockstore
     const labelPrefix = i.toString(16).toUpperCase().padStart(padLength, '0')
 
     if (child instanceof Bucket) {
-      let shard
-
-      for await (const subShard of flush(child, blockstore, null, options)) {
-        shard = subShard
-      }
-
-      if (shard == null) {
-        throw new Error('Could not flush sharded directory, no sub-shard found')
-      }
+      const shard = yield * flush(child, blockstore, null, options)
 
       links.push({
         Name: labelPrefix,
@@ -191,7 +188,7 @@ async function * flush (bucket: Bucket<Dir | InProgressImportResult>, blockstore
   const cid = await persist(buffer, blockstore, options)
   const size = BigInt(buffer.byteLength) + childrenSize
 
-  yield {
+  return {
     cid,
     unixfs: dir,
     size

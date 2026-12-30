@@ -1,3 +1,9 @@
+## [ipfs-unixfs-importer-v17.1.3](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-importer-17.1.2...ipfs-unixfs-importer-17.1.3) (2026-12-30)
+
+### Bug Fixes
+
+* **ipfs-unixfs-importer:** keep a single chunk file's bytes when it has metadata ([#523](https://github.com/ipfs/js-ipfs-unixfs/issues/523)) ([f25ccc1](https://github.com/ipfs/js-ipfs-unixfs/commit/f25ccc10e3ffbf4a24651d820c18a9975a45816e))
+
 ## [ipfs-unixfs-importer-v17.1.2](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-importer-17.1.1...ipfs-unixfs-importer-17.1.2) (2026-12-20)
 
 ### Bug Fixes

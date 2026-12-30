@@ -39,11 +39,15 @@ async function addToTree (elem: InProgressImportResult, tree: Dir, options: AddT
         existing.cid = undefined
         existing.size = undefined
         existing.nodeSize = undefined
+
+        // the metadata counts towards the directory's size when sharding by
+        // block-bytes, so it can take the directory over the threshold
+        tree = await flatToShard(null, existing)
       } else {
         await parent.put(pathElement, elem)
-      }
 
-      tree = await flatToShard(null, parent)
+        tree = await flatToShard(null, parent)
+      }
     } else {
       let dir = await parent.get(pathElement)
 

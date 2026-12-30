@@ -1,3 +1,9 @@
+## [ipfs-unixfs-importer-v17.1.4](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-importer-17.1.3...ipfs-unixfs-importer-17.1.4) (2026-12-30)
+
+### Bug Fixes
+
+* keep a directory's contents when its entry arrives after them ([#510](https://github.com/ipfs/js-ipfs-unixfs/issues/510)) ([8097c35](https://github.com/ipfs/js-ipfs-unixfs/commit/8097c350eb9d7da09cca57fc384b6d8ff2f9c32d))
+
 ## [ipfs-unixfs-importer-v17.1.3](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-importer-17.1.2...ipfs-unixfs-importer-17.1.3) (2026-12-30)
 
 ### Bug Fixes

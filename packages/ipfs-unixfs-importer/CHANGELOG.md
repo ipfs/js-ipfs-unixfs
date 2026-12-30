@@ -1,3 +1,9 @@
+## [ipfs-unixfs-importer-v17.1.6](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-importer-17.1.5...ipfs-unixfs-importer-17.1.6) (2026-12-30)
+
+### Bug Fixes
+
+* **ipfs-unixfs-importer:** yield correct results for subdirectories of sharded directories ([#525](https://github.com/ipfs/js-ipfs-unixfs/issues/525)) ([25f2979](https://github.com/ipfs/js-ipfs-unixfs/commit/25f297969661271340a547509f1b0adb02abf9a1))
+
 ## [ipfs-unixfs-importer-v17.1.5](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-importer-17.1.4...ipfs-unixfs-importer-17.1.5) (2026-12-30)
 
 ### Bug Fixes

@@ -1,7 +1,6 @@
 import { DirFlat } from './dir-flat.ts'
 import { Dir } from './dir.ts'
 import { flatToShard } from './flat-to-shard.ts'
-import { DIR_DEFAULT_MODE } from './utils/pb-size.ts'
 import { toPathComponents } from './utils/to-path-components.ts'
 import type { ImportResult, InProgressImportResult, ShardSplitStrategy, TreeBuilder, WritableStorage } from './index.ts'
 import type { PersistOptions } from './utils/persist.ts'
@@ -32,15 +31,11 @@ async function addToTree (elem: InProgressImportResult, tree: Dir, options: AddT
       const existing = await parent.get(pathElement)
 
       if (elem.unixfs?.isDirectory() === true && existing instanceof Dir) {
-        // the directory entry arrived after some of its contents - keep the
-        // directory we have already built and apply the entry's metadata to it
-        // UnixFS reports the default mode when none was given, so only a
-        // non-default mode counts as set
-        if (elem.unixfs.mode !== DIR_DEFAULT_MODE) {
-          existing.mode = elem.unixfs.mode
-        }
-        existing.mtime = elem.unixfs.mtime ?? existing.mtime
-        existing.dirty = true
+        // the directory entry arrived after some of its contents. Keep the
+        // directory already built and give it this entry's metadata, the same
+        // as replacing an earlier entry for this path would
+        existing.mode = elem.unixfs.mode
+        existing.mtime = elem.unixfs.mtime
         existing.cid = undefined
         existing.size = undefined
         existing.nodeSize = undefined

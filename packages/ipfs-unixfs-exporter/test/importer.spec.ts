@@ -910,27 +910,32 @@ strategies.forEach((strategy) => {
       expect(bar).to.have.nested.property('unixfs.mode', perms)
     })
 
-    it('keeps the mode of a directory when a later entry for it has none', async () => {
-      const perms = 0o0700
-
+    it('uses the metadata of the latest entry for a directory', async () => {
       const entries = await all(importer([{
         path: '/foo/bar/qux.txt',
         content: asAsyncIterable(smallFile)
       }, {
         path: '/foo/bar',
-        mode: perms
+        mode: 0o0700,
+        mtime: dateToTimespec(new Date())
       }, {
-        path: '/foo/bar'
+        path: '/foo/bar',
+        mode: 0o0750
       }], block))
 
       const nodes = await all(recursive(entries[entries.length - 1].cid, block))
+      const paths = nodes.map(node => node.path.split('/').slice(1).join('/'))
       const bar = await last(filter(map(filter(nodes, (node) => node.name === 'bar'), async (node) => exporter(node.cid, block)), node => node.type === 'directory'))
 
       if (bar == null) {
         expect.fail('no directory found')
       }
 
-      expect(bar).to.have.nested.property('unixfs.mode', perms)
+      // the contents are kept and the later entry's metadata replaces the
+      // earlier entry's, the same as when no contents arrive in between
+      expect(paths).to.include('bar/qux.txt')
+      expect(bar).to.have.nested.property('unixfs.mode', 0o0750)
+      expect(bar).to.have.nested.property('unixfs.mtime', undefined)
     })
 
     it('supports passing mtime for hamt-sharded-directories', async () => {

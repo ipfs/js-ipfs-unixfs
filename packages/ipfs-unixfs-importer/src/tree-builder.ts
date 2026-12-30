@@ -28,7 +28,21 @@ async function addToTree (elem: InProgressImportResult, tree: Dir, options: AddT
     parent.size = undefined
 
     if (last) {
-      await parent.put(pathElement, elem)
+      const existing = await parent.get(pathElement)
+
+      if (elem.unixfs?.isDirectory() === true && existing instanceof Dir) {
+        // the directory entry arrived after some of its contents. Keep the
+        // directory already built, with its contents, and give it this
+        // entry's mode and mtime, replacing any an earlier entry set
+        existing.mode = elem.unixfs.mode
+        existing.mtime = elem.unixfs.mtime
+        existing.cid = undefined
+        existing.size = undefined
+        existing.nodeSize = undefined
+      } else {
+        await parent.put(pathElement, elem)
+      }
+
       tree = await flatToShard(null, parent)
     } else {
       let dir = await parent.get(pathElement)

@@ -32,8 +32,8 @@ async function addToTree (elem: InProgressImportResult, tree: Dir, options: AddT
 
       if (elem.unixfs?.isDirectory() === true && existing instanceof Dir) {
         // the directory entry arrived after some of its contents. Keep the
-        // directory already built and give it this entry's metadata, the same
-        // as replacing an earlier entry for this path would
+        // directory already built, with its contents, and give it this
+        // entry's mode and mtime, replacing any an earlier entry set
         existing.mode = elem.unixfs.mode
         existing.mtime = elem.unixfs.mtime
         existing.cid = undefined

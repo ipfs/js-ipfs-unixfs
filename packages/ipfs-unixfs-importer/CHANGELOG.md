@@ -1,3 +1,9 @@
+## [ipfs-unixfs-importer-v17.1.5](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-importer-17.1.4...ipfs-unixfs-importer-17.1.5) (2026-12-30)
+
+### Bug Fixes
+
+* **ipfs-unixfs-importer:** shard a directory when its late entry takes it over the threshold ([#524](https://github.com/ipfs/js-ipfs-unixfs/issues/524)) ([f7c2ab6](https://github.com/ipfs/js-ipfs-unixfs/commit/f7c2ab621d5394595d0b5d83f026a6843c928171))
+
 ## [ipfs-unixfs-importer-v17.1.4](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-importer-17.1.3...ipfs-unixfs-importer-17.1.4) (2026-12-30)
 
 ### Bug Fixes

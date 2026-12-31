@@ -5,7 +5,10 @@ import { Dir } from './dir.ts'
 
 /**
  * Returns a sharded copy of the directory if it is flat and over the sharding
- * threshold, otherwise returns the directory unchanged
+ * threshold, otherwise returns the directory unchanged.
+ *
+ * Any subdirectories are moved to the copy so the original must not be used
+ * afterwards. Adding the copy to the parent directory is left to the caller.
  */
 export async function shardIfOverThreshold (dir: Dir): Promise<Dir> {
   const shardSplitThresholdBytes = dir.options.shardSplitThresholdBytes ?? DEFAULT_SHARD_SPLIT_THRESHOLD_BYTES

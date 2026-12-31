@@ -173,8 +173,9 @@ export class DirFlat extends Dir {
           Hash: result.cid
         })
 
-        // everything below this directory has been written and yielded, so all
-        // that is left of the child is its link
+        // the child and everything below it has been written and yielded, so
+        // only keep its link. It can now be counted, and the child is not
+        // flushed again if this directory is sharded below
         this._children.set(name, {
           cid: result.cid,
           size: BigInt(result.size)

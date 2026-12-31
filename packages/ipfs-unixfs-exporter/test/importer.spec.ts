@@ -24,13 +24,13 @@ import asAsyncIterable from './helpers/as-async-iterable.ts'
 import collectLeafCids from './helpers/collect-leaf-cids.ts'
 import type { Blockstore } from 'interface-blockstore'
 import type { Mtime } from 'ipfs-unixfs'
-import type { ImporterOptions } from 'ipfs-unixfs-importer'
+import type { ImporterOptions, ImportResult } from 'ipfs-unixfs-importer'
 import type { FileLayout } from 'ipfs-unixfs-importer/layout'
 
 const bigFile = loadFixture('test/fixtures/1.2MiB.txt')
 const smallFile = loadFixture('test/fixtures/200Bytes.txt')
 
-function stringifyMh (files: Array<{ path?: string, cid: CID, unixfs?: UnixFS }>): Array<{ cid: string, path?: string, unixfs?: UnixFS }> {
+function stringifyMh (files: ImportResult[]): Array<Omit<ImportResult, 'cid'> & { cid: string }> {
   return files.map((file) => {
     return {
       ...file,
@@ -615,7 +615,7 @@ strategies.forEach((strategy) => {
 
       result.forEach(eachFile)
 
-      function eachFile (file: { path?: string, cid: string, unixfs?: UnixFS }): void {
+      function eachFile (file: Pick<ImportResult, 'path' | 'unixfs'> & { cid: string }): void {
         if (file.unixfs == null) {
           throw new Error('file was not UnixFS')
         }
@@ -1049,7 +1049,7 @@ strategies.forEach((strategy) => {
     })
 
     it('should only add metadata to the root node of a file', async () => {
-      const mtime = { secs: 5000n, nsecs: 0 }
+      const mtime = { secs: 5000n, nsecs: 7 }
 
       const entries = await all(importer([{
         path: '/foo/file1.txt',

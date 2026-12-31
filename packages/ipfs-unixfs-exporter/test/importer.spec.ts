@@ -24,13 +24,17 @@ import asAsyncIterable from './helpers/as-async-iterable.ts'
 import collectLeafCids from './helpers/collect-leaf-cids.ts'
 import type { Blockstore } from 'interface-blockstore'
 import type { Mtime } from 'ipfs-unixfs'
-import type { ImporterOptions } from 'ipfs-unixfs-importer'
+import type { ImporterOptions, ImportResult } from 'ipfs-unixfs-importer'
 import type { FileLayout } from 'ipfs-unixfs-importer/layout'
 
 const bigFile = loadFixture('test/fixtures/1.2MiB.txt')
 const smallFile = loadFixture('test/fixtures/200Bytes.txt')
 
-function stringifyMh (files: Array<{ path?: string, cid: CID, unixfs?: UnixFS }>): Array<{ cid: string, path?: string, unixfs?: UnixFS }> {
+// not the current time, as that can fall on a whole second and ipfs-unixfs 15
+// does not encode a zero fraction, so nsecs would not be read back as 0
+const now = new Date(1700000000123)
+
+function stringifyMh (files: ImportResult[]): Array<Omit<ImportResult, 'cid'> & { cid: string }> {
   return files.map((file) => {
     return {
       ...file,
@@ -615,7 +619,7 @@ strategies.forEach((strategy) => {
 
       result.forEach(eachFile)
 
-      function eachFile (file: { path?: string, cid: string, unixfs?: UnixFS }): void {
+      function eachFile (file: Pick<ImportResult, 'path' | 'unixfs'> & { cid: string }): void {
         if (file.unixfs == null) {
           throw new Error('file was not UnixFS')
         }
@@ -774,7 +778,6 @@ strategies.forEach((strategy) => {
       const options = {
         rawLeaves: true
       }
-      const now = new Date()
 
       for await (const file of importer([{
         path: '1.2MiB.txt',
@@ -788,8 +791,6 @@ strategies.forEach((strategy) => {
     })
 
     it('supports passing mtime for directories', async () => {
-      const now = new Date()
-
       const entries = await all(importer([{
         path: '/foo',
         mtime: dateToTimespec(now)
@@ -800,7 +801,6 @@ strategies.forEach((strategy) => {
     })
 
     it('supports passing metadata for wrapping directories', async () => {
-      const now = new Date()
       const perms = 0o0777
 
       const entries = await all(importer([{
@@ -824,7 +824,6 @@ strategies.forEach((strategy) => {
     })
 
     it('supports passing metadata for intermediate directories', async () => {
-      const now = new Date()
       const perms = 0o0777
 
       const entries = await all(importer([{
@@ -848,7 +847,6 @@ strategies.forEach((strategy) => {
     })
 
     it('supports passing metadata for out of order intermediate directories', async () => {
-      const now = new Date()
       const perms = 0o0777
 
       const entries = await all(importer([{
@@ -877,7 +875,6 @@ strategies.forEach((strategy) => {
     })
 
     it('keeps the contents of a directory when its entry arrives after them', async () => {
-      const now = new Date()
       const perms = 0o0700
 
       const entries = await all(importer([{
@@ -939,8 +936,6 @@ strategies.forEach((strategy) => {
     })
 
     it('supports passing mtime for hamt-sharded-directories', async () => {
-      const now = new Date()
-
       const entries = await all(importer([{
         path: '/foo',
         mtime: dateToTimespec(now)
@@ -1049,7 +1044,7 @@ strategies.forEach((strategy) => {
     })
 
     it('should only add metadata to the root node of a file', async () => {
-      const mtime = { secs: 5000n, nsecs: 0 }
+      const mtime = { secs: 5000n, nsecs: 7 }
 
       const entries = await all(importer([{
         path: '/foo/file1.txt',

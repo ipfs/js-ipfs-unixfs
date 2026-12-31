@@ -1,3 +1,13 @@
+## [ipfs-unixfs-importer-v18.0.0](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-importer-17.1.6...ipfs-unixfs-importer-18.0.0) (2026-12-31)
+
+### ⚠ BREAKING CHANGES
+
+* **ipfs-unixfs-importer:** a file, directory or symlink imported with an `mtime` whose `nsecs` is 0 is encoded without the fraction, so it and every directory above it get different CIDs and sizes: the ones the same import gives without `nsecs`, and the ones kubo gives. With `shardSplitStrategy: 'block-bytes'`, a directory with such an `mtime` whose block is within 5 bytes of the threshold is no longer sharded. An import whose `mtime` has no `secs`, or an `nsecs` that is not an integer in [0, 999999999], throws `InvalidUnixFSMessageError` instead of storing a wrong mtime. The `unixfs` of an import result is an `ipfs-unixfs` 15 `UnixFS`, so TypeScript code that passes it to something typed with another `ipfs-unixfs` version's `UnixFS` class stops compiling.
+
+### Dependencies
+
+* **ipfs-unixfs-importer:** update ipfs-unixfs to 15.x.x ([#527](https://github.com/ipfs/js-ipfs-unixfs/issues/527)) ([f5e0df0](https://github.com/ipfs/js-ipfs-unixfs/commit/f5e0df0d0b64bbf44526ea6ac07ab3c04730ccdd))
+
 ## [ipfs-unixfs-importer-v17.1.6](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-importer-17.1.5...ipfs-unixfs-importer-17.1.6) (2026-12-30)
 
 ### Bug Fixes

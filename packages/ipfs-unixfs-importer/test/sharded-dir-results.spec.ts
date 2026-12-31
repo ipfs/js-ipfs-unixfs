@@ -202,6 +202,24 @@ describe('sharded directory import results', () => {
     expect(Object.values(stored).filter(dir => dir.type === 'directory')).to.have.lengthOf(50 * 3)
   })
 
+  for (const shardSplitStrategy of ['links-bytes', 'block-bytes'] as const) {
+    it(`yields subdirectories of a directory that is sharded when it is flushed (${shardSplitStrategy})`, async () => {
+      // only the subdirectories take `root` and `root/dir-*` over the threshold
+      const { stored } = await importAndCheckResults([
+        'root/file',
+        ...range(400, i => `root/dir-${i % 20}/sub-${Math.floor(i / 20)}/file`)
+      ], {
+        shardSplitStrategy,
+        shardSplitThresholdBytes: 500
+      })
+
+      const shards = Object.entries(stored).filter(([, dir]) => dir.type === 'hamt-sharded-directory')
+
+      expect(Object.keys(stored)).to.have.lengthOf(1 + 20 + 400)
+      expect(shards.map(([path]) => path)).to.have.members(['root', ...range(20, i => `root/dir-${i}`)])
+    })
+  }
+
   it('yields subdirectories of a sharded wrapping directory', async () => {
     const { root, stored } = await importAndCheckResults([
       ...range(300, i => `file-${i}`),

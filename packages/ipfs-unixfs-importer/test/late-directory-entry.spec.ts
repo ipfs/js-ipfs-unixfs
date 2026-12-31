@@ -111,7 +111,8 @@ describe('late directory entry', () => {
     ]
     const options: ImporterOptions = {
       shardSplitStrategy: 'block-bytes',
-      // a subdirectory does not count towards the size of its parent
+      // the link of a subdirectory is only counted once it is flushed, so while
+      // the tree is built the files alone are exactly at the threshold
       shardSplitThresholdBytes: await flatBlockSize(files)
     }
 

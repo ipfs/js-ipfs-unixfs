@@ -8,7 +8,7 @@
 import { decode } from '@ipld/dag-pb'
 import { expect } from 'aegir/chai'
 import { MemoryBlockstore } from 'blockstore-core'
-import { UnixFS } from 'ipfs-unixfs'
+import last from 'it-last'
 import { importer } from '../src/index.ts'
 import type { ImportCandidate, ImporterOptions, ImportResult, ShardSplitStrategy } from '../src/index.ts'
 import type { CID } from 'multiformats/cid'
@@ -29,19 +29,18 @@ function files (count: number, toPath: (index: number) => string): ImportCandida
 
 interface Import {
   root: ImportResult
-  results: ImportResult[]
   blockstore: MemoryBlockstore
 }
 
 async function importAll (source: ImportCandidate[], options: ImporterOptions): Promise<Import> {
   const blockstore = new MemoryBlockstore()
-  const results: ImportResult[] = []
+  const root = await last(importer(source, blockstore, options))
 
-  for await (const result of importer(source, blockstore, options)) {
-    results.push(result)
+  if (root == null) {
+    throw new Error('Nothing imported')
   }
 
-  return { root: results[results.length - 1], results, blockstore }
+  return { root, blockstore }
 }
 
 async function getBlock (blockstore: MemoryBlockstore, cid: CID): Promise<Uint8Array> {
@@ -79,6 +78,7 @@ const shapes: Record<string, ImportCandidate[]> = {
   subdirectories: files(20, i => `root/${name(i)}/file`),
   'files and subdirectories': files(16, i => `root/${name(i)}${i % 2 === 0 ? '' : '/file'}`),
   'names that are not ascii': files(20, i => `root/é${i}/file`),
+  // a Tsize over 127 takes another byte, which block-bytes has to count
   'subdirectories large enough for a longer Tsize': files(20, i => `root/${i % 4}/${name(i)}`)
 }
 
@@ -126,23 +126,6 @@ const kuboShapes: Record<string, KuboShape> = {
   }
 }
 
-/**
- * Every path the import should yield a result for
- */
-function allPaths (source: ImportCandidate[]): string[] {
-  const paths = new Set<string>()
-
-  for (const { path = '' } of source) {
-    const parts = path.split('/')
-
-    for (let i = 1; i <= parts.length; i++) {
-      paths.add(parts.slice(0, i).join('/'))
-    }
-  }
-
-  return [...paths]
-}
-
 for (const shardSplitStrategy of strategies) {
   describe(`sharding directories of directories (${shardSplitStrategy})`, () => {
     for (const [shape, source] of Object.entries(shapes)) {
@@ -177,28 +160,6 @@ for (const shardSplitStrategy of strategies) {
         expect(rootV1.cid.toString()).to.equal(v1)
       })
     }
-
-    it('should yield one result for every entry', async () => {
-      const source = files(400, i => `root/${name(i % 20)}/${name(Math.floor(i / 20))}/file`)
-      const { results, blockstore } = await importAll(source, {
-        shardSplitStrategy,
-        shardSplitThresholdBytes: 1024
-      })
-
-      expect(results.map(({ path }) => path)).to.have.members(allPaths(source))
-
-      for (const { cid, path, unixfs } of results) {
-        const isShard = path?.split('/').length === 1 || path?.split('/').length === 2
-
-        expect(unixfs?.type === 'hamt-sharded-directory', path).to.equal(isShard)
-
-        if (isShard) {
-          const { Data } = decode(await getBlock(blockstore, cid))
-
-          expect(UnixFS.unmarshal(Data ?? new Uint8Array())).to.have.property('type', 'hamt-sharded-directory')
-        }
-      }
-    })
 
     it('should shard the wrapping directory', async () => {
       const { root } = await importAll(files(20, i => `${name(i)}/file`), {

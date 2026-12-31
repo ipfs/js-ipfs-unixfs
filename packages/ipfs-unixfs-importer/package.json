@@ -175,7 +175,7 @@
     "blockstore-core": "^7.0.1",
     "hamt-sharding": "^3.0.8",
     "interface-blockstore": "^7.0.1",
-    "ipfs-unixfs": "^13.0.0",
+    "ipfs-unixfs": "^15.0.0",
     "it-all": "^3.0.11",
     "it-batch": "^3.0.11",
     "it-first": "^3.0.11",

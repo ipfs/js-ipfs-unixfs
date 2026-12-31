@@ -1,3 +1,9 @@
+## [ipfs-unixfs-exporter-v16.2.10](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-exporter-16.2.9...ipfs-unixfs-exporter-16.2.10) (2026-12-31)
+
+### Tests
+
+* **ipfs-unixfs-exporter:** accept import results from another ipfs-unixfs version ([#526](https://github.com/ipfs/js-ipfs-unixfs/issues/526)) ([eb7a9ea](https://github.com/ipfs/js-ipfs-unixfs/commit/eb7a9eae0527c5b0d184e89080fb23fa3ad549c1))
+
 ## [ipfs-unixfs-exporter-v16.2.9](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-exporter-16.2.8...ipfs-unixfs-exporter-16.2.9) (2026-12-30)
 
 ### Bug Fixes

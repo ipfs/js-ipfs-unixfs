@@ -158,7 +158,7 @@
     "aegir": "^48.0.4",
     "blockstore-core": "^7.0.1",
     "delay": "^7.0.0",
-    "ipfs-unixfs-importer": "^17.0.0",
+    "ipfs-unixfs-importer": "^18.0.0",
     "iso-random-stream": "^2.0.2",
     "it-all": "^3.0.11",
     "it-buffer-stream": "^4.0.0",

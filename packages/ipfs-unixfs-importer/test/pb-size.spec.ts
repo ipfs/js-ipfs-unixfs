@@ -205,6 +205,15 @@ describe('pb-size', () => {
       expect(dataFieldSerializedSize(mode)).to.be.greaterThan(dataFieldSerializedSize())
     })
 
+    it('does not count a zero nanosecond fraction, which is not encoded', () => {
+      const mtime = { secs: 1700000000n, nsecs: 0 }
+      const unixfs = new UnixFS({ type: 'directory', mtime })
+      const node: PBNode = { Data: unixfs.marshal(), Links: [] }
+      const encoded = encode(prepare(node))
+
+      expect(dataFieldSerializedSize(undefined, mtime)).to.equal(encoded.byteLength)
+    })
+
     it('includes mtime with seconds only', () => {
       const mtime = { secs: 1000000n }
       const unixfs = new UnixFS({ type: 'directory', mtime })

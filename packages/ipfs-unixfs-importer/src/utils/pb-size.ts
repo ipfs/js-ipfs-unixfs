@@ -147,7 +147,8 @@ export function dataFieldSerializedSize (mode?: number, mtime?: Mtime): number {
       mtimeInner += 1 + varintLen(secs)
     }
     // FractionalNanoseconds (field 2, fixed32) -- optional
-    if (mtime.nsecs != null) {
+    // a fraction of 0 is not encoded
+    if (mtime.nsecs != null && mtime.nsecs !== 0) {
       mtimeInner += 1 + 4
     }
     innerSize += 1 + varintLen(mtimeInner) + mtimeInner

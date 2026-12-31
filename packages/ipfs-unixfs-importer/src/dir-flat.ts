@@ -1,6 +1,7 @@
 import { encode, prepare } from '@ipld/dag-pb'
 import { UnixFS } from 'ipfs-unixfs'
 import { Dir } from './dir.ts'
+import { shardIfOverThreshold } from './flat-to-shard.ts'
 import { InvalidShardingStrategyError } from './index.ts'
 import { dataFieldSerializedSize, linkSerializedSize, utf8ByteLength } from './utils/pb-size.ts'
 import { persist } from './utils/persist.ts'
@@ -171,7 +172,26 @@ export class DirFlat extends Dir {
           Tsize: Number(result.size),
           Hash: result.cid
         })
+
+        // everything below this directory has been written and yielded, so all
+        // that is left of the child is its link
+        this._children.set(name, {
+          cid: result.cid,
+          size: BigInt(result.size)
+        })
       }
+    }
+
+    // the links of subdirectories were not counted while the tree was built as
+    // their sizes were not known, they can take this directory over the
+    // threshold
+    this.nodeSize = undefined
+    const dir = await shardIfOverThreshold(this)
+
+    if (dir !== this) {
+      yield * dir.flush(block)
+
+      return
     }
 
     const unixfs = new UnixFS({

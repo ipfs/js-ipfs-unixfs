@@ -3,14 +3,22 @@ import { DirFlat } from './dir-flat.ts'
 import DirSharded from './dir-sharded.ts'
 import { Dir } from './dir.ts'
 
-export async function flatToShard (child: Dir | null, dir: Dir): Promise<DirSharded> {
-  let newDir = dir as DirSharded
+/**
+ * Returns a sharded copy of the directory if it is flat and over the sharding
+ * threshold, otherwise returns the directory unchanged
+ */
+export async function shardIfOverThreshold (dir: Dir): Promise<Dir> {
   const shardSplitThresholdBytes = dir.options.shardSplitThresholdBytes ?? DEFAULT_SHARD_SPLIT_THRESHOLD_BYTES
 
   if (dir instanceof DirFlat && (await dir.estimateNodeSize()) > shardSplitThresholdBytes) {
-    newDir = await convertToShard(dir)
+    return convertToShard(dir)
   }
 
+  return dir
+}
+
+export async function flatToShard (child: Dir | null, dir: Dir): Promise<Dir> {
+  const newDir = await shardIfOverThreshold(dir)
   const parent = newDir.parent
 
   if (parent != null) {

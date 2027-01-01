@@ -129,7 +129,8 @@ export interface ExportContentOptions extends ProgressOptions<ExporterProgressEv
    *
    * If the CID resolves to a file this will be a byte offset within that file,
    * otherwise if it's a directory it will be a directory entry offset within
-   * the directory listing.
+   * the directory listing. Sharded directories use HAMT traversal order,
+   * which can differ from filename order.
    *
    * @default undefined
    */

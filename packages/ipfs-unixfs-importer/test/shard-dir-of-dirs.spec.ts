@@ -79,7 +79,20 @@ const shapes: Record<string, ImportCandidate[]> = {
   'files and subdirectories': files(16, i => `root/${name(i)}${i % 2 === 0 ? '' : '/file'}`),
   'names that are not ascii': files(20, i => `root/é${i}/file`),
   // a Tsize over 127 takes another byte, which block-bytes has to count
-  'subdirectories large enough for a longer Tsize': files(20, i => `root/${i % 4}/${name(i)}`)
+  'subdirectories large enough for a longer Tsize': files(20, i => `root/${i % 4}/${name(i)}`),
+  // block-bytes also has to count the metadata of the directory
+  'subdirectories, with a mode': [
+    { path: 'root', mode: 0o700 },
+    ...files(20, i => `root/${name(i)}/file`)
+  ],
+  'subdirectories, with an mtime without a fraction': [
+    { path: 'root', mtime: { secs: 5n, nsecs: 0 } },
+    ...files(20, i => `root/${name(i)}/file`)
+  ],
+  'subdirectories, with an mtime with a fraction': [
+    { path: 'root', mtime: { secs: 5n, nsecs: 7 } },
+    ...files(20, i => `root/${name(i)}/file`)
+  ]
 }
 
 interface KuboShape {
@@ -94,6 +107,9 @@ interface KuboShape {
  * and `--cid-version=1 --raw-leaves=true`. They are the same with
  * `Import.UnixFSHAMTDirectorySizeEstimation` set to `links` and `block`, the
  * threshold is `Import.UnixFSHAMTDirectorySizeThreshold`.
+ *
+ * Keep these well clear of the threshold: kubo can write a flat directory when
+ * the size is over it by no more than about the length of a subdirectory's name.
  */
 const kuboShapes: Record<string, KuboShape> = {
   'subdirectories over the default threshold': {

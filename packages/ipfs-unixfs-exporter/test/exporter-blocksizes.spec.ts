@@ -59,8 +59,16 @@ describe('exporter blocksizes', () => {
     expect(new TextDecoder().decode(await read(blockstore, root, 3, 4))).to.equal('AABB')
   })
 
-  it('rejects children whose size differs from their blocksizes entry, however the file is read', async () => {
+  it('rejects raw children whose size differs from their blocksizes entry in full and range reads', async () => {
     const root = await fileNode(blockstore, [a, b], [3n, 7n])
+    await rejects(read(blockstore, root))
+    await rejects(read(blockstore, root, 3, 4))
+    await rejects(read(blockstore, root, 0, 2))
+  })
+
+  it('rejects dag-pb leaves whose size differs from their blocksizes entry in full and range reads', async () => {
+    const leaves = [await fileNode(blockstore, [], [], 'AAAAA'), await fileNode(blockstore, [], [], 'BBBBB')]
+    const root = await fileNode(blockstore, leaves, [3n, 7n])
     await rejects(read(blockstore, root))
     await rejects(read(blockstore, root, 3, 4))
     await rejects(read(blockstore, root, 0, 2))
@@ -77,30 +85,35 @@ describe('exporter blocksizes', () => {
     // an unhandled rejection ends a Node process by default, so a malformed DAG
     // must only ever fail the read
     const noData = await put(blockstore, dagPb.encode(dagPb.prepare({ Links: [] })), dagPb.code)
+    const missing = await Promise.all(['X', 'Y'].map(async str => CID.createV1(raw.code, await sha256.digest(new TextEncoder().encode(str)))))
     const unhandled: unknown[] = []
     const onUnhandled = (event: unknown): void => { unhandled.push(event) }
-    const isNode = globalThis.process?.versions?.node != null
 
-    if (isNode) {
-      process.on('unhandledRejection', onUnhandled)
-    } else {
-      globalThis.addEventListener('unhandledrejection', onUnhandled)
-    }
+    // Node.js and Electron main have the first, browsers and workers have the
+    // second, and an Electron renderer has both but only fires the second
+    globalThis.process?.on?.('unhandledRejection', onUnhandled)
+    globalThis.addEventListener?.('unhandledrejection', onUnhandled)
 
     try {
-      // the siblings fail too, while the first error is on its way to the reader
-      const malformed = await fileNode(blockstore, [noData, noData, noData], [5n, 5n, 5n])
+      // the walk fails on a child that was fetched
+      const malformed = await fileNode(blockstore, [noData, noData], [5n, 5n])
       await expect(read(blockstore, malformed)).to.eventually.be.rejected
         .with.property('name', 'NotUnixFSError')
+
+      // the walk fails on a child while fetching its siblings fails too
+      const wrongSize = await fileNode(blockstore, [a, ...missing], [3n, 5n, 5n])
+      await rejects(read(blockstore, wrongSize))
+
+      // fetching several siblings fails
+      const incomplete = await fileNode(blockstore, missing, [5n, 5n])
+      await expect(read(blockstore, incomplete)).to.eventually.be.rejected
+        .with.property('name', 'NotFoundError')
 
       // unhandled rejections are reported after the microtask queue drains
       await new Promise(resolve => setTimeout(resolve, 50))
     } finally {
-      if (isNode) {
-        process.off('unhandledRejection', onUnhandled)
-      } else {
-        globalThis.removeEventListener('unhandledrejection', onUnhandled)
-      }
+      globalThis.process?.off?.('unhandledRejection', onUnhandled)
+      globalThis.removeEventListener?.('unhandledrejection', onUnhandled)
     }
 
     expect(unhandled).to.be.empty()

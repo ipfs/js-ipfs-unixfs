@@ -84,15 +84,16 @@ function checkBlockSize (actual: bigint, expected?: bigint): void {
     return
   }
 
-  const message = `Child node holds ${actual} bytes but its entry in the parent's blocksizes is ${expected}`
+  const message = `Child node has size ${actual} but its entry in the parent's blocksizes is ${expected}`
 
   throw actual < expected ? new UnderReadError(message) : new OverReadError(message)
 }
 
 /**
  * Returns the node's data trimmed to `[start, end)` and a lazy, ordered
- * iterator that fetches the children overlapping that range. Throws if the node
- * does not hold exactly `expectedSize` bytes
+ * iterator that fetches the children overlapping that range. Throws if the
+ * node's size (the length of a raw block, or the data length plus the
+ * `blocksizes` of a dag-pb node) is not `expectedSize`
  */
 function visitNode (blockstore: ReadableStorage, node: dagPb.PBNode | Uint8Array, streamPosition: bigint, expectedSize: bigint | undefined, start: bigint, end: bigint, options: ExportContentOptions): { data?: Uint8Array, children?: AsyncGenerator<Child> } {
   // a `raw` node

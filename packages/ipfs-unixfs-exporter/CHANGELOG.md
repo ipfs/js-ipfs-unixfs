@@ -1,3 +1,9 @@
+## [ipfs-unixfs-exporter-v16.2.13](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-exporter-16.2.12...ipfs-unixfs-exporter-16.2.13) (2027-01-01)
+
+### Bug Fixes
+
+* **exporter:** reject file children that are not files ([#534](https://github.com/ipfs/js-ipfs-unixfs/issues/534)) ([1dcbaac](https://github.com/ipfs/js-ipfs-unixfs/commit/1dcbaacab85e859a06878461ba3408896046ed0f))
+
 ## [ipfs-unixfs-exporter-v16.2.12](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-exporter-16.2.11...ipfs-unixfs-exporter-16.2.12) (2027-01-01)
 
 ### Bug Fixes

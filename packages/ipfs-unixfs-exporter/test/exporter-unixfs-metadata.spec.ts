@@ -86,6 +86,7 @@ describe('exporter UnixFS metadata', () => {
     async function rejects (promise: Promise<unknown>): Promise<void> {
       const err = await promise.then(() => undefined, err => err)
 
+      expect(err, 'was not rejected').to.be.an('error')
       expect(err).to.have.property('name', 'NotUnixFSError')
       expect(err).to.have.property('message', 'UnixFS message has no Type')
     }
@@ -94,8 +95,12 @@ describe('exporter UnixFS metadata', () => {
       await rejects(exporter(noType, blockstore))
     })
 
+    it('is rejected when the message is empty', async () => {
+      await rejects(exporter(await putNode([]), blockstore))
+    })
+
     it('is rejected when exported by path', async () => {
-      const dir = await putNode([TYPE_DIRECTORY], [{ Name: 'foo.txt', Hash: noType, Tsize: 13 }])
+      const dir = await putNode([TYPE_DIRECTORY], [{ Name: 'foo.txt', Hash: noType, Tsize: 11 }])
 
       await rejects(exporter(`${dir}/foo.txt`, blockstore))
     })
@@ -104,8 +109,8 @@ describe('exporter UnixFS metadata', () => {
       const child = await putNode([TYPE_FILE, DATA_HELLO, FILE_SIZE_5])
       const root = new UnixFS({ type: 'file', blockSizes: [5n, 5n] })
       const rootCid = await putNode([[...root.marshal()]], [
-        { Name: '', Hash: child, Tsize: 15 },
-        { Name: '', Hash: noType, Tsize: 13 }
+        { Name: '', Hash: child, Tsize: 13 },
+        { Name: '', Hash: noType, Tsize: 11 }
       ])
 
       await rejects(read(rootCid))
@@ -115,7 +120,7 @@ describe('exporter UnixFS metadata', () => {
     })
 
     it('is listed in its directory but stops a recursive export', async () => {
-      const dir = await putNode([TYPE_DIRECTORY], [{ Name: 'foo.txt', Hash: noType, Tsize: 13 }])
+      const dir = await putNode([TYPE_DIRECTORY], [{ Name: 'foo.txt', Hash: noType, Tsize: 11 }])
       const entry = await exportNode(dir)
 
       if (entry.type !== 'directory') {
@@ -241,6 +246,13 @@ describe('exporter UnixFS metadata', () => {
     it('leaves out nanoseconds of 0', async () => {
       expect(await encodeAgain([TYPE_DIRECTORY, mtime(SECONDS_5, NANOSECONDS_0)]))
         .to.deep.equal([TYPE_DIRECTORY, mtime(SECONDS_5)].flat())
+    })
+
+    it('leaves out nanoseconds of 0 that were set on the entry', async () => {
+      const { unixfs } = await exportNode(await putNode([TYPE_DIRECTORY]))
+      unixfs.mtime = { secs: 5n, nsecs: 0 }
+
+      expect([...unixfs.marshal()]).to.deep.equal([TYPE_DIRECTORY, mtime(SECONDS_5)].flat())
     })
 
     it('leaves out an invalid mtime', async () => {

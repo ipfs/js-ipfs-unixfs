@@ -50,6 +50,19 @@ describe('exporter file children', () => {
     return uint8ArrayToString(await toBuffer(entry.content({ offset, length })))
   }
 
+  async function exportRoot (cid: CID): Promise<{ type: string, content: unknown[] }> {
+    const entry = await exporter(cid, blockstore)
+
+    if (entry.type !== 'file' && entry.type !== 'directory') {
+      throw new Error('Unexpected type')
+    }
+
+    return {
+      type: entry.unixfs.type,
+      content: await all<unknown>(entry.type === 'file' ? entry.content() : entry.entries())
+    }
+  }
+
   async function rejects (type: UnixFSType, promise: Promise<unknown>): Promise<void> {
     const err = await promise.then(() => undefined, err => err)
 
@@ -76,7 +89,7 @@ describe('exporter file children', () => {
       // a range inside the child
       await rejects(type, read(root, 11, 2))
       // a range that does not need the child does not fetch or check it
-      expect(await read(root, 0, 10)).to.equal('hellohello')
+      expect(await read(root, 0, 10)).to.equal('hello'.repeat(2))
     })
 
     it(`rejects a ${type} child for its type when its size is wrong too`, async () => {
@@ -96,14 +109,10 @@ describe('exporter file children', () => {
     it(`still exports a ${type} root`, async () => {
       // only the children of a file are limited to files
       const unixfs = new UnixFS({ type, fanout: type === 'hamt-sharded-directory' ? 256n : undefined })
-      const entry = await exporter(await putNode(unixfs), blockstore)
+      const root = await exportRoot(await putNode(unixfs))
 
-      if (entry.type !== 'file' && entry.type !== 'directory') {
-        throw new Error('Unexpected type')
-      }
-
-      expect(entry.unixfs.type).to.equal(type)
-      expect(await all<unknown>(entry.type === 'file' ? entry.content() : entry.entries())).to.be.empty()
+      expect(root.type).to.equal(type)
+      expect(root.content).to.be.empty()
     })
   }
 })

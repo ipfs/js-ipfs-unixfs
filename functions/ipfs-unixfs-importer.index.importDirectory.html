@@ -17,9 +17,11 @@
 <li class="">
 <div class="tsd-signature tsd-anchor-link" id="importdirectory"><span class="tsd-kind-call-signature">importDirectory</span><span class="tsd-signature-symbol">(</span><br/>    <span class="tsd-kind-parameter">content</span><span class="tsd-signature-symbol">:</span> <a href="../interfaces/ipfs-unixfs-importer.index.DirectoryCandidate.html" class="tsd-signature-type tsd-kind-interface">DirectoryCandidate</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">blockstore</span><span class="tsd-signature-symbol">:</span> <a href="../types/ipfs-unixfs-importer.index.WritableStorage.html" class="tsd-signature-type tsd-kind-type-alias">WritableStorage</a><span class="tsd-signature-symbol">,</span><br/>    <span class="tsd-kind-parameter">options</span><span class="tsd-signature-symbol">?:</span> <a href="../interfaces/ipfs-unixfs-importer.index.ImporterOptions.html" class="tsd-signature-type tsd-kind-interface">ImporterOptions</a><span class="tsd-signature-symbol">,</span><br/><span class="tsd-signature-symbol">)</span><span class="tsd-signature-symbol">:</span> <a href="https://developer.mozilla.org/docs/Web/JavaScript/Reference/Global_Objects/Promise" class="tsd-signature-type external" target="_blank">Promise</a><span class="tsd-signature-symbol">&lt;</span><a href="../interfaces/ipfs-unixfs-importer.index.ImportResult.html" class="tsd-signature-type tsd-kind-interface">ImportResult</a><span class="tsd-signature-symbol">&gt;</span><a href="#importdirectory" aria-label="Permalink" class="tsd-anchor-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="../assets/icons.svg#icon-anchor"></use></svg></a></div>
 <div class="tsd-description">
-<div class="tsd-comment tsd-typography"><p><code>importDir</code> is similar to <code>importer</code> except it accepts a single
+<div class="tsd-comment tsd-typography"><p><code>importDirectory</code> is similar to <code>importer</code> except it accepts a single
 <code>DirectoryCandidate</code> and returns a promise of a single <code>ImportResult</code>
 instead of a stream of results.</p>
+<p>The result is for the root of the imported tree. That is the directory itself
+unless its path has parent directories or <code>wrapWithDirectory</code> is set.</p>
 </div>
 <div class="tsd-parameters">
 <h4 class="tsd-parameters-title">Parameters</h4>
@@ -35,7 +37,7 @@ instead of a stream of results.</p>
 
 </div></div><aside class="tsd-sources">
 <ul>
-<li>Defined in <a href="https://github.com/ipfs/js-ipfs-unixfs/blob/4cf12dbc76b712d699acabe4662375c414aa1fcf/packages/ipfs-unixfs-importer/src/index.ts#L537">packages/ipfs-unixfs-importer/src/index.ts:537</a></li></ul></aside></div></li></ul></section></div>
+<li>Defined in <a href="https://github.com/ipfs/js-ipfs-unixfs/blob/fce9acc86da7c38e10c272544993e42891cc08d4/packages/ipfs-unixfs-importer/src/index.ts#L541">packages/ipfs-unixfs-importer/src/index.ts:541</a></li></ul></aside></div></li></ul></section></div>
 <div class="col-sidebar">
 <div class="page-menu">
 <div class="tsd-navigation settings">

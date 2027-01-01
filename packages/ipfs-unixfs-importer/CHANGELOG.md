@@ -1,3 +1,9 @@
+## [ipfs-unixfs-importer-v18.0.3](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-importer-18.0.2...ipfs-unixfs-importer-18.0.3) (2027-01-01)
+
+### Bug Fixes
+
+* **ipfs-unixfs-importer:** yield results for empty directories inside other directories ([#531](https://github.com/ipfs/js-ipfs-unixfs/issues/531)) ([31585c6](https://github.com/ipfs/js-ipfs-unixfs/commit/31585c6532c82f7549e1405156985ff28d8f8b76))
+
 ## [ipfs-unixfs-importer-v18.0.2](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-importer-18.0.1...ipfs-unixfs-importer-18.0.2) (2027-01-01)
 
 ### Bug Fixes

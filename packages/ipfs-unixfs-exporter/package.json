@@ -145,7 +145,7 @@
     "@multiformats/murmur3": "^2.2.5",
     "hamt-sharding": "^3.0.8",
     "interface-blockstore": "^7.0.1",
-    "ipfs-unixfs": "^13.0.0",
+    "ipfs-unixfs": "^15.1.0",
     "it-last": "^3.0.11",
     "it-parallel": "^3.0.15",
     "it-to-buffer": "^5.0.0",

@@ -1244,6 +1244,42 @@ describe('exporter', () => {
     expect(uint8ArrayToString(result)).to.equal('hello world')
   })
 
+  // 128 bytes and over need a multihash length varint of more than one byte
+  for (const length of [0, 11, 127, 128, 300]) {
+    it(`uses the digest as the node and content of an identity CID with ${length} bytes, and its length as the size`, async () => {
+      const data = new Uint8Array(length).fill(1)
+      const cid = CID.create(1, identity.code, identity.digest(data))
+      const exported = await exporter(cid, block)
+
+      if (exported.type !== 'identity') {
+        throw new Error('Unexpected type')
+      }
+
+      expect(exported.size).to.equal(BigInt(length))
+      expect(exported.node).to.deep.equal(data)
+      expect(uint8ArrayConcat(await all(exported.content()))).to.deep.equal(data)
+    })
+  }
+
+  it('reports the same size for an identity CID exported by CID string, by path and recursively', async () => {
+    const data = uint8ArrayFromString('hello world')
+    const size = BigInt(data.byteLength)
+    const cid = CID.create(1, identity.code, identity.digest(data))
+    const dir = await dagPut({
+      type: 'directory',
+      links: [{
+        Name: 'file.txt',
+        // not the content size, to show the size does not come from the link
+        Tsize: data.byteLength + 100,
+        Hash: cid
+      }]
+    })
+
+    await expect(exporter(cid.toString(), block)).to.eventually.have.property('size', size)
+    await expect(exporter(`${dir.cid}/file.txt`, block)).to.eventually.have.property('size', size)
+    await expect(all(recursive(cid, block))).to.eventually.have.nested.property('[0].size', size)
+  })
+
   it('exports a CID encoded with the identity hash with an offset', async () => {
     const data = uint8ArrayFromString('hello world')
     const hash = identity.digest(data)

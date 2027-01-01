@@ -74,11 +74,6 @@ async function * walkDAG (blockstore: ReadableStorage, root: dagPb.PBNode, start
   }
 }
 
-/**
- * Children are positioned by their parent's `blocksizes` entries, so a child of
- * another size would make range reads disagree with full reads of the same
- * file. The root node has no parent, so there is no `expected` size for it
- */
 function checkBlockSize (actual: bigint, expected?: bigint): void {
   if (expected == null || actual === expected) {
     return

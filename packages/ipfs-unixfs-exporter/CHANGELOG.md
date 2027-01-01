@@ -1,3 +1,9 @@
+## [ipfs-unixfs-exporter-v16.2.12](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-exporter-16.2.11...ipfs-unixfs-exporter-16.2.12) (2027-01-01)
+
+### Bug Fixes
+
+* **exporter:** restore the size and node of identity CID entries ([#533](https://github.com/ipfs/js-ipfs-unixfs/issues/533)) ([be7aea3](https://github.com/ipfs/js-ipfs-unixfs/commit/be7aea379b18ac06b4b838c03a6cbfdc05fa00a6))
+
 ## [ipfs-unixfs-exporter-v16.2.11](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-exporter-16.2.10...ipfs-unixfs-exporter-16.2.11) (2027-01-01)
 
 ### Bug Fixes

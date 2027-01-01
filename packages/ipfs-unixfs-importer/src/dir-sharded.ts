@@ -98,7 +98,7 @@ class DirSharded extends Dir {
 export default DirSharded
 
 /**
- * Yields the results of any subdirectories found in the bucket or in the
+ * Yields the results of any directories found in the bucket or in the
  * buckets nested in it, and returns the result for the bucket itself, which
  * only becomes an import result when the bucket is the root of the shard
  */
@@ -154,6 +154,12 @@ async function * flush (bucket: Bucket<Dir | InProgressImportResult>, blockstore
 
       if (value.cid == null) {
         continue
+      }
+
+      if (value.unixfs?.isDirectory() === true) {
+        // an empty directory is stored as a plain result, like a file, but unlike a
+        // file the tree builder has not yielded it yet
+        yield value
       }
 
       const label = labelPrefix + child.key

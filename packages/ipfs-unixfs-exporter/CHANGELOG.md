@@ -1,3 +1,13 @@
+## [ipfs-unixfs-exporter-v16.2.11](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-exporter-16.2.10...ipfs-unixfs-exporter-16.2.11) (2027-01-01)
+
+### Bug Fixes
+
+* **exporter:** check file child sizes and position children after all of their parent's data ([#532](https://github.com/ipfs/js-ipfs-unixfs/issues/532)) ([740499d](https://github.com/ipfs/js-ipfs-unixfs/commit/740499dc1643a1897f18be1565442b7ec307b82f))
+
+### Trivial Changes
+
+* update ipfs-unixfs-importer dev dependency to 18.x.x ([#528](https://github.com/ipfs/js-ipfs-unixfs/issues/528)) ([137e7cf](https://github.com/ipfs/js-ipfs-unixfs/commit/137e7cf99c966c2d85338340a623c067889e1322))
+
 ## [ipfs-unixfs-exporter-v16.2.10](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-exporter-16.2.9...ipfs-unixfs-exporter-16.2.10) (2026-12-31)
 
 ### Tests

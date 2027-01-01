@@ -11,6 +11,7 @@ import toBuffer from 'it-to-buffer'
 import { CID } from 'multiformats/cid'
 import { sha256 } from 'multiformats/hashes/sha2'
 import { exporter, recursive, walkPath } from '../src/index.ts'
+import { HAMT_FILE_CID, HAMT_INTERMEDIATE_BLOCK, HAMT_INTERMEDIATE_CID, HAMT_ROOT_BLOCK } from './fixtures/hamt.ts'
 import type { Blockstore } from 'interface-blockstore'
 import type { ImporterOptions } from 'ipfs-unixfs-importer'
 
@@ -136,26 +137,45 @@ for (const fieldOrder of ['links-first', 'data-first'] as const) {
     })
   }
 
+  const put = async (node: dagPb.PBNode, blockstore: Blockstore): Promise<CID> => {
+    const block = dagPb.encode(node, { fieldOrder })
+    const cid = CID.createV1(dagPb.code, await sha256.digest(block))
+    await blockstore.put(cid, block)
+
+    return cid
+  }
+
+  it(`walks through the sub-shards of a ${fieldOrder} sharded directory`, async () => {
+    const blockstore = new MemoryBlockstore()
+    const subShard = await put(dagPb.decode(HAMT_INTERMEDIATE_BLOCK), blockstore)
+    const { Data, Links } = dagPb.decode(HAMT_ROOT_BLOCK)
+    const root = await put({
+      Data,
+      Links: Links.map(link => link.Hash.equals(HAMT_INTERMEDIATE_CID) ? { ...link, Hash: subShard } : link)
+    }, blockstore)
+
+    const walked = await all(walkPath(`/ipfs/${root}/685.txt`, blockstore, {
+      yieldSubShards: true
+    }))
+    expect(walked.map(entry => entry.cid)).to.deep.equal([root, subShard, HAMT_FILE_CID])
+
+    const untranslated = await all(walkPath(`/ipfs/${root}/FD/E3685.txt`, blockstore, {
+      translateHAMTPath: false
+    }))
+    expect(untranslated.map(entry => entry.cid)).to.deep.equal([root, subShard, HAMT_FILE_CID])
+  })
+
   it(`resolves the path of a symlink in a ${fieldOrder} directory`, async () => {
     const blockstore = new MemoryBlockstore()
-
-    const put = async (node: dagPb.PBNode): Promise<CID> => {
-      const block = dagPb.encode(node, { fieldOrder })
-      const cid = CID.createV1(dagPb.code, await sha256.digest(block))
-      await blockstore.put(cid, block)
-
-      return cid
-    }
-
     const target = new TextEncoder().encode('../target.txt')
     const link = await put({
       Data: new UnixFS({ type: 'symlink', data: target }).marshal(),
       Links: []
-    })
+    }, blockstore)
     const dir = await put({
       Data: new UnixFS({ type: 'directory' }).marshal(),
       Links: [{ Name: 'link', Hash: link, Tsize: 1 }]
-    })
+    }, blockstore)
 
     const walked = await last(walkPath(`/ipfs/${dir}/link`, blockstore))
     expect(walked?.cid).to.deep.equal(link)

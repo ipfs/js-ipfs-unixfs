@@ -164,6 +164,10 @@ export class DirFlat extends Dir {
 
           yield entry
         }
+      } else if (child.unixfs?.isDirectory() === true) {
+        // an empty directory is stored as a plain result, like a file, but unlike a
+        // file the tree builder has not yielded it yet
+        yield child
       }
 
       if (result.size != null && (result.cid != null)) {

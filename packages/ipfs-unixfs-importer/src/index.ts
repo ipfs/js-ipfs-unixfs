@@ -63,6 +63,7 @@
  */
 
 import first from 'it-first'
+import last from 'it-last'
 import parallelBatch from 'it-parallel-batch'
 import { fixedSize } from './chunker/fixed-size.ts'
 import { DEFAULT_BLOCK_WRITE_CONCURRENCY, DEFAULT_CHUNK_SIZE_1MIB, DEFAULT_CHUNK_SIZE_256KIB, DEFAULT_CID_VERSION, DEFAULT_FIELD_ORDER, DEFAULT_FILE_IMPORT_CONCURRENCY, DEFAULT_LEAF_TYPE, DEFAULT_RAW_LEAVES, DEFAULT_REDUCE_SINGLE_LEAF_TO_SELF, DEFAULT_SHARD_FANOUT_BITS, DEFAULT_SHARD_SPLIT_STRATEGY, DEFAULT_SHARD_SPLIT_THRESHOLD_BYTES, DEFAULT_WRAP_WITH_DIRECTORY } from './constants.ts'
@@ -514,9 +515,12 @@ export async function importFile (content: FileCandidate, blockstore: WritableSt
 }
 
 /**
- * `importDir` is similar to `importer` except it accepts a single
+ * `importDirectory` is similar to `importer` except it accepts a single
  * `DirectoryCandidate` and returns a promise of a single `ImportResult`
  * instead of a stream of results.
+ *
+ * The result is for the root of the imported tree. That is the directory itself
+ * unless its path has parent directories or `wrapWithDirectory` is set.
  *
  * @example
  *
@@ -535,7 +539,7 @@ export async function importFile (content: FileCandidate, blockstore: WritableSt
  * ```
  */
 export async function importDirectory (content: DirectoryCandidate, blockstore: WritableStorage, options: ImporterOptions = {}): Promise<ImportResult> {
-  const result = await first(importer([content], blockstore, options))
+  const result = await last(importer([content], blockstore, options))
 
   if (result == null) {
     throw new InvalidParametersError('Nothing imported')

@@ -15,6 +15,7 @@ interface Child {
   cid: CID
   node: dagPb.PBNode | Uint8Array
   blockStart: bigint
+  blockSize: bigint
 }
 
 /**
@@ -30,11 +31,11 @@ interface Child {
  */
 async function * walkDAG (blockstore: ReadableStorage, root: dagPb.PBNode, start: bigint, end: bigint, options: ExportContentOptions): AsyncGenerator<Uint8Array> {
   const stack: Array<AsyncGenerator<Child>> = []
-  let next: { node: dagPb.PBNode | Uint8Array, blockStart: bigint } | undefined = { node: root, blockStart: 0n }
+  let next: { node: dagPb.PBNode | Uint8Array, blockStart: bigint, blockSize?: bigint } | undefined = { node: root, blockStart: 0n }
 
   try {
     while (next != null) {
-      const { data, children } = visitNode(blockstore, next.node, next.blockStart, start, end, options)
+      const { data, children } = visitNode(blockstore, next.node, next.blockStart, next.blockSize, start, end, options)
 
       if (data != null) {
         yield data
@@ -73,13 +74,27 @@ async function * walkDAG (blockstore: ReadableStorage, root: dagPb.PBNode, start
   }
 }
 
+function checkBlockSize (actual: bigint, expected?: bigint): void {
+  if (expected == null || actual === expected) {
+    return
+  }
+
+  const message = `Child node has size ${actual} but its entry in the parent's blocksizes is ${expected}`
+
+  throw actual < expected ? new UnderReadError(message) : new OverReadError(message)
+}
+
 /**
  * Returns the node's data trimmed to `[start, end)` and a lazy, ordered
- * iterator that fetches the children overlapping that range
+ * iterator that fetches the children overlapping that range. Throws if the
+ * node's size (the length of a raw block, or the data length plus the
+ * `blocksizes` of a dag-pb node) is not `expectedSize`
  */
-function visitNode (blockstore: ReadableStorage, node: dagPb.PBNode | Uint8Array, streamPosition: bigint, start: bigint, end: bigint, options: ExportContentOptions): { data?: Uint8Array, children?: AsyncGenerator<Child> } {
+function visitNode (blockstore: ReadableStorage, node: dagPb.PBNode | Uint8Array, streamPosition: bigint, expectedSize: bigint | undefined, start: bigint, end: bigint, options: ExportContentOptions): { data?: Uint8Array, children?: AsyncGenerator<Child> } {
   // a `raw` node
   if (node instanceof Uint8Array) {
+    checkBlockSize(BigInt(node.byteLength), expectedSize)
+
     return { data: extractDataFromBlock(node, streamPosition, start, end) }
   }
 
@@ -100,14 +115,18 @@ function visitNode (blockstore: ReadableStorage, node: dagPb.PBNode | Uint8Array
   // might be a unixfs `raw` node or have data on intermediate nodes
   if (file.data != null) {
     data = extractDataFromBlock(file.data, streamPosition, start, end)
-    streamPosition += BigInt(data.byteLength)
+    // the children follow all of this node's data, not just the part of it that
+    // is in the requested range
+    streamPosition += BigInt(file.data.byteLength)
   }
 
-  const childOps: Array<{ link: dagPb.PBLink, blockStart: bigint }> = []
+  const childOps: Array<{ link: dagPb.PBLink, blockStart: bigint, blockSize: bigint }> = []
 
   if (node.Links.length !== file.blockSizes.length) {
     throw new NotUnixFSError('Inconsistent block sizes and dag links')
   }
+
+  checkBlockSize(BigInt(file.data?.byteLength ?? 0) + file.blockSizes.reduce((acc, size) => acc + size, 0n), expectedSize)
 
   for (let i = 0; i < node.Links.length; i++) {
     const childLink = node.Links[i]
@@ -119,7 +138,8 @@ function visitNode (blockstore: ReadableStorage, node: dagPb.PBNode | Uint8Array
     if (childStart < end && childEnd > start) {
       childOps.push({
         link: childLink,
-        blockStart: streamPosition
+        blockStart: streamPosition,
+        blockSize: file.blockSizes[i]
       })
     }
 
@@ -134,14 +154,14 @@ function visitNode (blockstore: ReadableStorage, node: dagPb.PBNode | Uint8Array
     return { data }
   }
 
-  const children = parallel(childOps.map(({ link, blockStart }) => async (): Promise<Child> => {
+  const children = parallel(childOps.map(({ link, blockStart, blockSize }) => async (): Promise<Child> => {
     const block = await toBuffer(blockstore.get(link.Hash, options))
 
     switch (link.Hash.code) {
       case dagPb.code:
-        return { cid: link.Hash, node: dagPb.decode(block), blockStart }
+        return { cid: link.Hash, node: dagPb.decode(block), blockStart, blockSize }
       case raw.code:
-        return { cid: link.Hash, node: block, blockStart }
+        return { cid: link.Hash, node: block, blockStart, blockSize }
       default:
         throw new NotUnixFSError(`Unsupported codec: ${link.Hash.code}`)
     }

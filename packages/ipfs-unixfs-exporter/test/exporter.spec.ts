@@ -970,8 +970,7 @@ describe('exporter', () => {
     )
   })
 
-  // this is not in the spec?
-  it.skip('exports file with data on internal and leaf nodes with an offset that only fetches data from leaf nodes', async () => {
+  it('exports file with data on internal and leaf nodes with an offset that only fetches data from leaf nodes', async () => {
     const leaf = await createAndPersistNode('raw', [0x04, 0x05, 0x06, 0x07], [])
     const node = await createAndPersistNode('file', [0x00, 0x01, 0x02, 0x03], [
       leaf

@@ -1,3 +1,9 @@
+## [ipfs-unixfs-importer-v18.0.1](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-importer-18.0.0...ipfs-unixfs-importer-18.0.1) (2027-01-01)
+
+### Bug Fixes
+
+* **ipfs-unixfs-importer:** shard directories of directories ([#529](https://github.com/ipfs/js-ipfs-unixfs/issues/529)) ([a7ddc83](https://github.com/ipfs/js-ipfs-unixfs/commit/a7ddc833715194f1c72201c0869a8810eb723630)), closes [#522](https://github.com/ipfs/js-ipfs-unixfs/issues/522)
+
 ## [ipfs-unixfs-importer-v18.0.0](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-importer-17.1.6...ipfs-unixfs-importer-18.0.0) (2026-12-31)
 
 ### ⚠ BREAKING CHANGES

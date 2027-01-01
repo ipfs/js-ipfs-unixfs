@@ -14,7 +14,7 @@
   "devDependencies": {
     "aegir": "^48.0.4",
     "blockstore-fs": "^4.0.1",
-    "ipfs-unixfs-importer": "^17.0.0",
+    "ipfs-unixfs-importer": "^18.0.0",
     "it-drain": "^3.0.12"
   },
   "private": true

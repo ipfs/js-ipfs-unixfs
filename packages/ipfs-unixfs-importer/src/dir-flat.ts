@@ -1,6 +1,7 @@
 import { encode, prepare } from '@ipld/dag-pb'
 import { UnixFS } from 'ipfs-unixfs'
 import { Dir } from './dir.ts'
+import { shardIfOverThreshold } from './flat-to-shard.ts'
 import { InvalidShardingStrategyError } from './index.ts'
 import { dataFieldSerializedSize, linkSerializedSize, utf8ByteLength } from './utils/pb-size.ts'
 import { persist } from './utils/persist.ts'
@@ -171,7 +172,23 @@ export class DirFlat extends Dir {
           Tsize: Number(result.size),
           Hash: result.cid
         })
+
+        // only keep the link, so the child is not flushed again if we shard below
+        this._children.set(name, {
+          cid: result.cid,
+          size: BigInt(result.size)
+        })
       }
+    }
+
+    // check the threshold again now that the links of subdirectories are known
+    this.nodeSize = undefined
+    const dir = await shardIfOverThreshold(this)
+
+    if (dir !== this) {
+      yield * dir.flush(block)
+
+      return
     }
 
     const unixfs = new UnixFS({

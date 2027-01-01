@@ -86,7 +86,6 @@
  * const data = new UnixFS({ type: 'file' })
  * const marshaled = data.marshal()
  * const unmarshaled = UnixFS.unmarshal(marshaled)
- * unmarshaled.wireFileSize // => 0n, the size declared in the original message
  * ```
  *
  * @example Is this UnixFS entry a directory?
@@ -279,9 +278,7 @@ class UnixFS {
   }
 
   /**
-   * The file size declared in the original protobuf, or `undefined` for a new
-   * node or a message without that field. This value stays unchanged when the
-   * node is edited. `fileSize()` and `marshal()` use the current data and blocks.
+   * The file size declared in the message this node was decoded from
    */
   get wireFileSize (): bigint | undefined {
     return this.#wireFileSize

@@ -87,8 +87,8 @@ function checkBlockSize (actual: bigint, expected?: bigint): void {
 /**
  * Returns the node's data trimmed to `[start, end)` and a lazy, ordered
  * iterator that fetches the children overlapping that range. Throws if the
- * node's size (the length of a raw block, or the data length plus the
- * `blocksizes` of a dag-pb node) is not `expectedSize`
+ * node is not file data, or if its size (the length of a raw block, or the data
+ * length plus the `blocksizes` of a dag-pb node) is not `expectedSize`
  */
 function visitNode (blockstore: ReadableStorage, node: dagPb.PBNode | Uint8Array, streamPosition: bigint, expectedSize: bigint | undefined, start: bigint, end: bigint, options: ExportContentOptions): { data?: Uint8Array, children?: AsyncGenerator<Child> } {
   // a `raw` node
@@ -108,6 +108,10 @@ function visitNode (blockstore: ReadableStorage, node: dagPb.PBNode | Uint8Array
     file = UnixFS.unmarshal(node.Data)
   } catch (err: any) {
     throw new NotUnixFSError(err.message)
+  }
+
+  if (file.type !== 'file' && file.type !== 'raw') {
+    throw new NotUnixFSError(`Unexpected ${file.type} node in a file`)
   }
 
   let data: Uint8Array | undefined

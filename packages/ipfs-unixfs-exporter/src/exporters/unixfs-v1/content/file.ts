@@ -110,10 +110,6 @@ function visitNode (blockstore: ReadableStorage, node: dagPb.PBNode | Uint8Array
     throw new NotUnixFSError(err.message)
   }
 
-  // the spec says "Child nodes must be of type File", and lets dag-pb `raw`
-  // nodes be read for compatibility. boxo only checks this for nodes without
-  // links. This comes before the size checks because `blocksizes` only
-  // describes file data
   if (file.type !== 'file' && file.type !== 'raw') {
     throw new NotUnixFSError(`Unexpected ${file.type} node in a file`)
   }

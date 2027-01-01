@@ -1,3 +1,9 @@
+## [ipfs-unixfs-v15.1.0](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-15.0.0...ipfs-unixfs-15.1.0) (2027-01-01)
+
+### Features
+
+* **ipfs-unixfs:** expose the file size declared in the original message ([#521](https://github.com/ipfs/js-ipfs-unixfs/issues/521)) ([4e418ef](https://github.com/ipfs/js-ipfs-unixfs/commit/4e418efdc215846cae2963707dcf46f7f83e4d88))
+
 ## [ipfs-unixfs-v15.0.0](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-14.0.2...ipfs-unixfs-15.0.0) (2026-12-20)
 
 ### ⚠ BREAKING CHANGES

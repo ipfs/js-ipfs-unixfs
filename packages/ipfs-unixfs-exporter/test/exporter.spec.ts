@@ -1247,7 +1247,7 @@ describe('exporter', () => {
 
   // 128 bytes and over need a multihash length varint of more than one byte
   for (const length of [0, 11, 127, 128, 300]) {
-    it(`reports the digest length as the size of an identity CID with ${length} bytes`, async () => {
+    it(`uses the digest as the node and content of an identity CID with ${length} bytes, and its length as the size`, async () => {
       const data = new Uint8Array(length).fill(1)
       const cid = CID.create(1, identity.code, identity.digest(data))
       const exported = await exporter(cid, block)
@@ -1257,6 +1257,7 @@ describe('exporter', () => {
       }
 
       expect(exported.size).to.equal(BigInt(length))
+      expect(exported.node).to.deep.equal(data)
       expect(uint8ArrayConcat(await all(exported.content()))).to.deep.equal(data)
     })
   }

@@ -13,6 +13,6 @@ export async function identityResolver (cid: CID, name: string, path: string, bl
     path,
     content: rawContent(block.digest, 'unixfs:exporter:progress:identity'),
     size: BigInt(block.digest.byteLength),
-    node: block.bytes
+    node: block.digest
   }
 }

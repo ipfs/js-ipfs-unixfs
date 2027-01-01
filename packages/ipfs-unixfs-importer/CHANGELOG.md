@@ -1,3 +1,9 @@
+## [ipfs-unixfs-importer-v18.0.2](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-importer-18.0.1...ipfs-unixfs-importer-18.0.2) (2027-01-01)
+
+### Bug Fixes
+
+* **ipfs-unixfs-importer:** return the root of the tree from importDirectory ([#530](https://github.com/ipfs/js-ipfs-unixfs/issues/530)) ([212f634](https://github.com/ipfs/js-ipfs-unixfs/commit/212f63424a4cc2f6552b77deb9e2cd4ce3c5f1e8))
+
 ## [ipfs-unixfs-importer-v18.0.1](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-importer-18.0.0...ipfs-unixfs-importer-18.0.1) (2027-01-01)
 
 ### Bug Fixes

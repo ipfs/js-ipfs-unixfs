@@ -62,6 +62,13 @@ export function isValidLink (obj: Record<string, any>): obj is Link {
   return typeof obj.name === 'string' && CID.asCID(obj.hash) === obj.hash
 }
 
+/**
+ * Yields the UnixFS metadata and the links of a dag-pb block in the order they
+ * were written, as `Data` can come before or after `Links`.
+ *
+ * The block is parsed as the generator is consumed, so a consumer that has found
+ * what it needs should stop reading instead of parsing the rest of the block.
+ */
 export function * unixFsStream (block: Uint8Array): Generator<UnixFSEntity> {
   let link: Record<string, any> = {}
   let data: Record<string, any> = {}
@@ -76,7 +83,7 @@ export function * unixFsStream (block: Uint8Array): Generator<UnixFSEntity> {
         if (evt.type === 'end') {
           if (isValidUnixFSDirectoryMetadata(data) || isValidUnixFSHAMTMetadata(data) || isValidUnixFSFile(data) || isValidUnixFSRaw(data) || isValidUnixFSSymlink(data)) {
             yield data
-            return
+            break
           }
 
           throw new NotUnixFSError('PBNode Data was not a valid UnixFS type')

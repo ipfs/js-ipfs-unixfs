@@ -1,3 +1,13 @@
+## [ipfs-unixfs-exporter-v17.0.0](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-exporter-16.2.14...ipfs-unixfs-exporter-17.0.0) (2027-01-01)
+
+### ⚠ BREAKING CHANGES
+
+* **ipfs-unixfs-exporter:** a dag-pb node whose UnixFS message has no Type is rejected with `NotUnixFSError` instead of being read as a file, also when it is a child of a file. The `unixfs` of an entry is an `ipfs-unixfs` 15 `UnixFS`: `hashType` is set for a sharded directory, an `mtime` with a nanosecond fraction of 0 has `nsecs` undefined instead of 0, and an invalid `mtime` is undefined. Calling `marshal()` on it can give different bytes, and so a different CID: the `hashType` of a sharded directory and an explicit default `mode` are kept, a fraction of 0 and an invalid `mtime` read from the node are left out, and it throws `InvalidUnixFSMessageError` if `mtime` was set to an invalid value. TypeScript code that passes the `unixfs` to something typed with the `UnixFS` class of `ipfs-unixfs` 13 stops compiling.
+
+### Dependencies
+
+* **ipfs-unixfs-exporter:** update ipfs-unixfs to 15.x.x ([#535](https://github.com/ipfs/js-ipfs-unixfs/issues/535)) ([eb53ffe](https://github.com/ipfs/js-ipfs-unixfs/commit/eb53ffe241d9e3e06abdffad30ac046bc90fb941))
+
 ## [ipfs-unixfs-exporter-v16.2.14](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-exporter-16.2.13...ipfs-unixfs-exporter-16.2.14) (2027-01-01)
 
 ### Bug Fixes

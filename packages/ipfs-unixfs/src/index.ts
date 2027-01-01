@@ -195,6 +195,8 @@ class UnixFS {
       fanout: message.fanOut
     })
 
+    data.#wireFileSize = message.fileSize
+
     // make sure we honour the original mode, and keep it on the wire if it
     // was there even when it is the default, so a round trip keeps the bytes.
     // Setting mode afterwards clears this
@@ -214,6 +216,7 @@ class UnixFS {
   private _mode?: number
   private _originalMode: number
   private _modeOnWire: boolean
+  #wireFileSize?: bigint
 
   constructor (options: UnixFSOptions = {
     type: 'file'
@@ -272,6 +275,13 @@ class UnixFS {
 
   removeBlockSize (index: number): void {
     this.blockSizes.splice(index, 1)
+  }
+
+  /**
+   * The file size declared in the message this node was decoded from
+   */
+  get wireFileSize (): bigint | undefined {
+    return this.#wireFileSize
   }
 
   /**

@@ -1261,7 +1261,7 @@ describe('exporter', () => {
     })
   }
 
-  it('reports the same size for an identity CID however it is reached', async () => {
+  it('reports the same size for an identity CID exported by CID string, by path and recursively', async () => {
     const data = uint8ArrayFromString('hello world')
     const size = BigInt(data.byteLength)
     const cid = CID.create(1, identity.code, identity.digest(data))
@@ -1269,7 +1269,8 @@ describe('exporter', () => {
       type: 'directory',
       links: [{
         Name: 'file.txt',
-        Tsize: data.byteLength,
+        // not the content size, to show the size does not come from the link
+        Tsize: data.byteLength + 100,
         Hash: cid
       }]
     })

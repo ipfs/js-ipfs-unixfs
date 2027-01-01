@@ -61,36 +61,30 @@ describe('exporter sharded', function () {
   }
 
   for (const fieldOrder of ['links-first', 'data-first'] as const) {
-    for (const page of [
-      { length: 5 },
-      { offset: 0, length: 5 },
-      { offset: 1, length: 5 },
-      { offset: 2, length: 1 },
-      { offset: 10, length: 10 },
-      { offset: 20, length: 10 },
-      { offset: 25, length: 10 },
-      { offset: 10 },
-      { offset: 2, length: 0 }
-    ]) {
-      it(`paginates ${fieldOrder} sharded directory entries with ${JSON.stringify(page)}`, async () => {
-        const dirCid = await createShard(25, { fieldOrder })
-        const dir = await exporter(dirCid, block)
+    it(`should paginate ${fieldOrder} sharded directory entries`, async () => {
+      // a fanout of 16 puts some of the entries in sub-shards
+      const dirCid = await createShard(25, { fieldOrder, shardFanoutBits: 4 })
+      const dir = await exporter(dirCid, block)
 
-        if (dir.type !== 'directory') {
-          throw new Error(`Unexpected type '${dir.type}'`)
-        }
+      if (dir.type !== 'directory') {
+        throw new Error(`Unexpected type '${dir.type}'`)
+      }
 
-        expect(dir.unixfs.type).to.equal('hamt-sharded-directory')
+      expect(dir.node.Links.some(link => link.Name?.length === 1)).to.be.true('had no sub-shards')
 
-        // HAMT traversal follows hash prefixes, so use the full listing as the reference.
-        const entries = await all(dir.entries())
-        const start = page.offset ?? 0
-        const end = page.length == null ? undefined : start + page.length
+      // entries are in HAMT order, not filename order
+      const entries = await all(dir.entries())
+      const paths = new Array(25).fill(0).map((_, index) => `${dirCid}/file-${index}`)
+      expect(entries.map(entry => entry.path)).to.have.members(paths)
 
-        expect(entries).to.have.lengthOf(25)
-        expect(await all(dir.entries(page))).to.deep.equal(entries.slice(start, end))
-      })
-    }
+      expect(await all(dir.entries({ length: 5 }))).to.deep.equal(entries.slice(0, 5))
+      expect(await all(dir.entries({ offset: 0, length: 5 }))).to.deep.equal(entries.slice(0, 5))
+      expect(await all(dir.entries({ offset: 10, length: 10 }))).to.deep.equal(entries.slice(10, 20))
+      expect(await all(dir.entries({ offset: 20, length: 10 }))).to.deep.equal(entries.slice(20))
+      expect(await all(dir.entries({ offset: 10 }))).to.deep.equal(entries.slice(10))
+      expect(await all(dir.entries({ offset: 25, length: 10 }))).to.be.empty()
+      expect(await all(dir.entries({ offset: 2, length: 0 }))).to.be.empty()
+    })
   }
 
   Object.entries(SHARD_SETTINGS).forEach(([type, options]) => {

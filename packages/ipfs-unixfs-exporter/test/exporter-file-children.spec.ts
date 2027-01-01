@@ -88,7 +88,7 @@ describe('exporter file children', () => {
       await rejects(type, read(root))
       // a range inside the child
       await rejects(type, read(root, 11, 2))
-      // a range that does not need the child does not fetch or check it
+      // a range that does not need the child does not check it
       expect(await read(root, 0, 10)).to.equal('hello'.repeat(2))
     })
 
@@ -102,6 +102,13 @@ describe('exporter file children', () => {
     it(`rejects a ${type} child for its type when it has links without blocksizes`, async () => {
       // like the entries of a directory
       const child = await putNode(new UnixFS({ type }), [await leaf('file')])
+
+      await rejects(type, read(await parent([child], [5n])))
+    })
+
+    it(`rejects a ${type} child with file children and correct blocksizes`, async () => {
+      // nothing but the type is wrong
+      const child = await putNode(new UnixFS({ type, blockSizes: [5n] }), [await leaf('file')])
 
       await rejects(type, read(await parent([child], [5n])))
     })

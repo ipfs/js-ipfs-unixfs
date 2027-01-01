@@ -173,9 +173,10 @@ export class DirFlat extends Dir {
           Hash: result.cid
         })
 
-        // the child and everything below it has been written and yielded, so
-        // only keep its link. It can now be counted, and the child is not
-        // flushed again if this directory is sharded below
+        // the child and everything below it has been written, and a subdirectory
+        // that was flushed above has yielded its results, so only keep the link.
+        // It can now be counted, and the subdirectory is not flushed again if
+        // this directory is sharded below
         this._children.set(name, {
           cid: result.cid,
           size: BigInt(result.size)
@@ -183,9 +184,9 @@ export class DirFlat extends Dir {
       }
     }
 
-    // the links of subdirectories were not counted while the tree was built as
-    // their sizes were not known, they can take this directory over the
-    // threshold
+    // the links of subdirectories with contents were not counted while the tree
+    // was built, as their CIDs and sizes are only known once they are flushed.
+    // They can take this directory over the threshold
     this.nodeSize = undefined
     const dir = await shardIfOverThreshold(this)
 

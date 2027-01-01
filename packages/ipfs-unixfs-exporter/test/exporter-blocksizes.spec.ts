@@ -1,3 +1,5 @@
+// cspell:ignore blocksizes AAAAABBBBB AABB HHHHIIIAAAAABBBBBAAAAA
+
 import * as dagPb from '@ipld/dag-pb'
 import { expect } from 'aegir/chai'
 import { MemoryBlockstore } from 'blockstore-core'

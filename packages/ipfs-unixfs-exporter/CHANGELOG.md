@@ -1,3 +1,9 @@
+## [ipfs-unixfs-exporter-v16.2.14](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-exporter-16.2.13...ipfs-unixfs-exporter-16.2.14) (2027-01-01)
+
+### Bug Fixes
+
+* **exporter:** respect offsets in sharded directory listings ([#517](https://github.com/ipfs/js-ipfs-unixfs/issues/517)) ([0fa2884](https://github.com/ipfs/js-ipfs-unixfs/commit/0fa288465e2390100c2464daf1013b5fd7208c55)), closes [#513](https://github.com/ipfs/js-ipfs-unixfs/issues/513)
+
 ## [ipfs-unixfs-exporter-v16.2.13](https://github.com/ipfs/js-ipfs-unixfs/compare/ipfs-unixfs-exporter-16.2.12...ipfs-unixfs-exporter-16.2.13) (2027-01-01)
 
 ### Bug Fixes

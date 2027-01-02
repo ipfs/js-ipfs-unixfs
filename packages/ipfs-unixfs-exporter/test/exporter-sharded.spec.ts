@@ -23,7 +23,7 @@ const SHARD_SETTINGS: Record<string, ImporterOptions> = {
     fieldOrder: 'links-first'
   },
   'data-first': {
-    fieldOrder: 'links-first'
+    fieldOrder: 'data-first'
   }
 }
 

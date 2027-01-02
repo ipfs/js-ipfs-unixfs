@@ -76,7 +76,7 @@ export function * unixFsStream (block: Uint8Array): Generator<UnixFSEntity> {
         if (evt.type === 'end') {
           if (isValidUnixFSDirectoryMetadata(data) || isValidUnixFSHAMTMetadata(data) || isValidUnixFSFile(data) || isValidUnixFSRaw(data) || isValidUnixFSSymlink(data)) {
             yield data
-            return
+            break
           }
 
           throw new NotUnixFSError('PBNode Data was not a valid UnixFS type')
